@@ -98,7 +98,7 @@ var schedule = HumlSerializer.Deserialize<Schedule>("""
 ## Guid, Uri and Version
 
 `Guid`, `Uri` and `Version` are also written as quoted strings and read back without a custom
-converter (since the release after 0.2.0-rc.1):
+converter (since 0.2.0-rc.2):
 
 | Type      | Written as                       | Read from                                                                 |
 | --------- | -------------------------------- | ------------------------------------------------------------------------- |

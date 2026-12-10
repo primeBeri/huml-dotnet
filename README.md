@@ -7,7 +7,7 @@
 **HUML for .NET.** A full-featured [HUML](https://huml.io) v0.1/v0.2 parser, serialiser, and
 deserialiser with a `System.Text.Json`-style API and **zero runtime dependencies**.
 
-> **Release candidate.** The current release is `0.2.0-rc.1`; the public API is frozen for the
+> **Release candidate.** The current release is `0.2.0-rc.2`; the public API is frozen for the
 > `0.2.0` line and breaking changes (if any) will wait for the next minor version.
 
 📖 **[Documentation](https://primeberi.github.io/huml-dotnet/)** · 📦 **[NuGet](https://www.nuget.org/packages/Huml.Net/)** · 💬 **[Discussions](https://github.com/primeBeri/huml-dotnet/discussions)** · 📝 **[Changelog](CHANGELOG.md)**
