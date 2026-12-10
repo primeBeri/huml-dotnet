@@ -1,8 +1,9 @@
 # Custom Converters
 
 Custom converters let you control how specific .NET types are serialised to and deserialised from
-HUML, providing an escape hatch for types that Huml.Net does not handle natively (e.g.
-`DateTimeOffset`, `Guid`, record types with private constructors, discriminated unions).
+HUML, providing an escape hatch for types that Huml.Net does not handle natively (e.g. record
+types with private constructors, discriminated unions, or a date/`Guid` format other than the
+built-in ones described in [Date and Time](date-time.md)).
 
 ## Implementing a Converter
 

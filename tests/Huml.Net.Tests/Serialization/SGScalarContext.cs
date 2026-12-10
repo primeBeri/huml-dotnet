@@ -1,0 +1,8 @@
+using Huml.Net.Serialization;
+using Huml.Net.Serialization.Attributes;
+
+namespace Huml.Net.Tests.Serialization;
+
+[HumlSerializable(typeof(SGScalarDto))]
+[HumlSerializable(typeof(SGEmptyDto))]
+public partial class SGScalarContext : HumlGeneratedContext { }

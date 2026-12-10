@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Huml.Net.Serialization;
 
 namespace Huml.Net.Versioning;
@@ -235,8 +234,9 @@ public sealed class HumlOptions
         = Array.Empty<Serialization.HumlConverter>();
 
     // Internal per-instance cache: Type → resolved converter (or null = none found).
-    // Populated lazily by ConverterCache.TryGet; GC'd with this HumlOptions instance.
-    internal readonly ConcurrentDictionary<Type, HumlConverter?> ConverterResolutionCache = new();
+    // Populated lazily by ConverterCache.TryGet; GC'd with this HumlOptions instance. Collectible-aware,
+    // because the static instances (Default, LatestSupported, …) live for the whole process.
+    internal readonly TypeKeyedCache<HumlConverter?> ConverterResolutionCache = new();
 
     /// <summary>
     /// An optional resolver that provides pre-computed type metadata for HUML (de)serialisation,

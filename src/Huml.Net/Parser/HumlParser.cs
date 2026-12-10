@@ -319,9 +319,12 @@ internal ref struct HumlParser
 
     /// <summary>
     /// Parses an integer literal with optional sign, base prefix (<c>0x</c>/<c>0o</c>/<c>0b</c>),
-    /// and underscore separators.
+    /// and underscore separators. Returns a boxed <see cref="long"/> when the value fits, otherwise
+    /// a boxed <see cref="ulong"/> for positive values up to <see cref="ulong.MaxValue"/>, so every
+    /// integer the serialiser writes can be read back (issue #55). HUML v0.2 sets no integer range;
+    /// the supported range is <see cref="long.MinValue"/> to <see cref="ulong.MaxValue"/>.
     /// </summary>
-    private static long ParseInt(string s, int line, int col)
+    private static object ParseInt(string s, int line, int col)
     {
         int sign = 1;
         int idx = 0;
@@ -346,10 +349,13 @@ internal ref struct HumlParser
         {
             if (radix == 10)
             {
-                // Parse the signed literal whole so long.MinValue (-9223372036854775808)
+                // Parse a negative literal whole so long.MinValue (-9223372036854775808)
                 // round-trips: its magnitude alone (…808) exceeds long.MaxValue, so the
                 // old `sign * Convert.ToInt64(magnitude)` rejected a representable value.
-                return long.Parse(sign == -1 ? "-" + digits : digits, CultureInfo.InvariantCulture);
+                if (sign == -1)
+                    return long.Parse("-" + digits, CultureInfo.InvariantCulture);
+
+                return Narrow(ulong.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture));
             }
 
             // Base-prefixed literals: Convert.ToInt64 with a radix interprets the high
@@ -358,11 +364,7 @@ internal ref struct HumlParser
             // behaves the same as the decimal path.
             ulong magnitude = Convert.ToUInt64(digits, radix);
             if (sign == 1)
-            {
-                if (magnitude > long.MaxValue)
-                    throw new OverflowException();
-                return (long)magnitude;
-            }
+                return Narrow(magnitude);
             return magnitude switch
             {
                 <= long.MaxValue => -(long)magnitude,
@@ -373,7 +375,9 @@ internal ref struct HumlParser
         catch (OverflowException)
         {
             throw new HumlParseException(
-                $"Integer literal '{s}' overflows the supported range (int64).", line, col);
+                $"Integer literal '{s}' overflows the supported range " +
+                "(-9223372036854775808 to 18446744073709551615, i.e. int64 minimum to uint64 maximum).",
+                line, col);
         }
         catch (Exception ex) when (ex is FormatException or ArgumentException)
         {
@@ -381,6 +385,9 @@ internal ref struct HumlParser
             // never escape HumlSerializer.Parse as anything other than HumlParseException.
             throw new HumlParseException($"Invalid integer literal '{s}'.", line, col);
         }
+
+        // A non-negative magnitude stays long when it fits, so long remains the common case.
+        static object Narrow(ulong value) => value <= long.MaxValue ? (object)(long)value : value;
     }
 
     /// <summary>Parses a floating-point literal, stripping underscore separators.</summary>

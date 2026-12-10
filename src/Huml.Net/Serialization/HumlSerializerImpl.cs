@@ -70,7 +70,7 @@ internal static class HumlSerializerImpl
             }
             else
             {
-                SerializeValue(sb, value, depth: 0, options);
+                SerializeRoot(sb, value, options, declaredType: null);
             }
 
             return sb.ToString();
@@ -122,7 +122,7 @@ internal static class HumlSerializerImpl
             }
             else
             {
-                SerializeValue(sb, value, depth: 0, options, declaredType: type);
+                SerializeRoot(sb, value, options, declaredType: type);
             }
 
             return sb.ToString();
@@ -138,6 +138,25 @@ internal static class HumlSerializerImpl
     }
 
     // ── Core serialization logic ──────────────────────────────────────────────
+
+    /// <summary>
+    /// Serialises the document root. An empty dictionary, empty collection, or POCO with no
+    /// emitted members writes no body at all, and a header-only document is not valid HUML
+    /// (v0.2 <i>Document root</i>: an empty document is undefined), so the library could not read
+    /// its own output (issue #53). In that case emit the v0.2 empty signifier instead:
+    /// <c>[]</c> for a non-dictionary collection, <c>{}</c> otherwise. A root value written by a
+    /// converter is left exactly as the converter wrote it.
+    /// </summary>
+    [RequiresUnreferencedCode("Reflection-based HUML serialisation.")]
+    private static void SerializeRoot(StringBuilder sb, object value, HumlOptions options, Type? declaredType)
+    {
+        int bodyStart = sb.Length;
+        SerializeValue(sb, value, depth: 0, options, declaredType: declaredType);
+        if (sb.Length != bodyStart || ConverterCache.TryGet(value.GetType(), options) != null)
+            return;
+
+        sb.Append(value is IEnumerable and not IDictionary ? "[]\n" : "{}\n");
+    }
 
     [RequiresUnreferencedCode("Reflection-based HUML serialisation.")]
     private static void SerializeValue(StringBuilder sb, object? value, int depth, HumlOptions options, Type? declaredType = null, HumlNumberHandling? memberNumberHandling = null)
@@ -333,6 +352,30 @@ internal static class HumlSerializerImpl
             return;
         }
 #endif
+
+        // String-backed scalars that are not IConvertible (issue #57). Without these branches they
+        // fell through to the POCO path (Guid -> "{}", Uri -> every getter) and could not be read back.
+        if (value is Guid guid)
+        {
+            sb.Append('"');
+            sb.Append(guid.ToString("D", CultureInfo.InvariantCulture));
+            sb.Append('"');
+            return;
+        }
+        if (value is Uri uri)
+        {
+            sb.Append('"');
+            AppendEscapedString(sb, uri.OriginalString);
+            sb.Append('"');
+            return;
+        }
+        if (value is Version version)
+        {
+            sb.Append('"');
+            sb.Append(version.ToString());
+            sb.Append('"');
+            return;
+        }
 
         // IDictionary<string, *> — must precede IEnumerable
         if (value is IDictionary dict)
@@ -1004,6 +1047,7 @@ internal static class HumlSerializerImpl
         if (value.GetType().IsEnum) return true;
 
         if (value is DateTime or DateTimeOffset or TimeSpan) return true;
+        if (value is Guid or Uri or Version) return true;
 #if NET6_0_OR_GREATER
         if (value is DateOnly or TimeOnly) return true;
 #endif
