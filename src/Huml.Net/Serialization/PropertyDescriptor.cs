@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Huml.Net.Parser;
@@ -39,7 +38,7 @@ internal sealed record PropertyDescriptor(
     /// <summary>
     /// Pairs the ordered array (for serialiser declaration-order traversal) with the keyed
     /// dictionary (for deserialiser O(1) lookup) in a single
-    /// <see cref="System.Collections.Concurrent.ConcurrentDictionary{TKey,TValue}"/> entry.
+    /// <see cref="TypePolicyKeyedCache{TValue}"/> entry.
     /// </summary>
     private sealed record PropertyDescriptorCache(
         PropertyDescriptor[] Ordered,
@@ -48,7 +47,8 @@ internal sealed record PropertyDescriptor(
         ConstructorInfo? SelectedConstructor,     // null = parameterless ctor path (D-09)
         bool HasAmbiguousConstructors);           // set true when ambiguous — throw at deserialise time, not here
 
-    private static readonly ConcurrentDictionary<(Type, HumlNamingPolicy?), PropertyDescriptorCache> Cache = new();
+    // Collectible-aware: neither a plug-in type nor a plug-in naming policy roots its load context.
+    private static readonly TypePolicyKeyedCache<PropertyDescriptorCache> Cache = new();
 
     // ── Public API ────────────────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ internal sealed record PropertyDescriptor(
 
     [RequiresUnreferencedCode("Reflection-based property metadata construction.")]
     private static PropertyDescriptorCache GetCache(Type type, HumlNamingPolicy? policy) =>
-        Cache.GetOrAdd((type, policy), static key => BuildDescriptors(key.Item1, key.Item2));
+        Cache.GetOrAdd(type, policy, static (t, p) => BuildDescriptors(t, p));
 
     // ── Private implementation ────────────────────────────────────────────────
 

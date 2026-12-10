@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Huml.Net.Exceptions;
@@ -18,7 +17,8 @@ internal static class EnumNameCache
         Dictionary<string, object> FromHumlCI,
         bool IsFlags);
 
-    private static readonly ConcurrentDictionary<(Type, HumlNamingPolicy?), EnumNameEntry> Cache = new();
+    // Collectible-aware: neither a plug-in enum nor a plug-in naming policy roots its load context.
+    private static readonly TypePolicyKeyedCache<EnumNameEntry> Cache = new();
 
     /// <summary>
     /// Returns the HUML name for <paramref name="value"/> in <paramref name="enumType"/>.
@@ -75,7 +75,7 @@ internal static class EnumNameCache
 
     [RequiresUnreferencedCode("Reflection-based enum name cache construction.")]
     private static EnumNameEntry GetOrBuild(Type enumType, HumlNamingPolicy? policy)
-        => Cache.GetOrAdd((enumType, policy), static key => Build(key.Item1, key.Item2));
+        => Cache.GetOrAdd(enumType, policy, static (type, p) => Build(type, p));
 
     [RequiresUnreferencedCode("Reflection-based enum name cache construction.")]
     private static EnumNameEntry Build(Type enumType, HumlNamingPolicy? policy)

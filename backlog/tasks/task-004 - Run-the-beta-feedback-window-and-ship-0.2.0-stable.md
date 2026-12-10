@@ -3,8 +3,8 @@ id: TASK-004
 title: Run the beta feedback window and ship 0.2.0 stable
 status: To Do
 assignee: []
-created_date: '2026-06-12 23:28'
-updated_date: '2026-07-07 20:08'
+created_date: '2026-06-12T23:28:00Z'
+updated_date: '2026-12-10T11:39:18Z'
 labels:
   - release
 milestone: m-0
@@ -49,13 +49,18 @@ ordinal: 4000
 <!-- COMMENTS:BEGIN -->
 author: comprehensive-review-2026-07-07
 created: 2026-07-07 08:12
+
 ---
+
 2026-07-07 comprehensive review note: 0.2.0-beta.2 shipped on 2026-07-01 (HumlConverterFactory + Nullable<T> auto-unwrap), so the beta soak now covers beta.2. Two routine dependabot PRs are open and should be merged before cutting stable: #31 (nuget-minor-patch group) and #28 (actions-all group). Additionally, TASK-019 (duplicate serialisation of overridden/shadowed properties — verified round-trip-breaking bug) has been raised into m-0 and should gate the stable release.
+
 ---
 
 author: Claude
 created: 2026-07-07 19:05
+
 ---
+
 **0.2.0-rc.1 is staged and awaiting the tag decision** (2026-07-07, autonomous m-0 run).
 
 Completed this run:
@@ -65,22 +70,51 @@ Completed this run:
 - **RC readiness verified** (commit 4671d98): zero-warning full rebuild; 1342 tests green on net8.0/net9.0/net10.0; `dotnet pack -c Release` succeeds; CHANGELOG [Unreleased] rolled to [0.2.0-rc.1] - 2026-07-07 with fresh [Unreleased]; draft release notes in docs/plans/2026-07-07-0.2.0-rc.1-release-notes.md.
 
 **Deliberately NOT done (needs explicit approval):** pushing the `v0.2.0-rc.1` tag (publish.yml auto-publishes to NuGet.org via OIDC on tag push), publishing any package, or creating a GitHub Release. The release-notes draft includes the exact mechanics for when the tag decision is made. TASK-005 and all m-1+ work were excluded per the 0.2.x bug-fix-only policy.
+
 ---
 
 author: Claude
 created: 2026-07-07 20:05
+
 ---
+
 **0.2.0-rc.1 RELEASED** (2026-07-07, with Richard's explicit approval).
 
 - Tag `v0.2.0-rc.1` pushed at main HEAD (0d30d00, CI green).
 - Publish workflow run 28894954547 succeeded: **both** packages pushed to NuGet.org via OIDC — `Huml.Net.0.2.0-rc.1` and `Huml.Net.SourceGeneration.0.2.0-rc.1` (HTTP Created on both).
 - GitHub pre-release live: https://github.com/primeBeri/huml-dotnet/releases/tag/v0.2.0-rc.1 (marked pre-release, notes from the docs/plans draft).
 - Release-notes doc updated to RELEASED status (commit 02d55c3). NuGet indexing verification in progress; examples-repo CI against the published rc.1 remains outstanding (AC #4 applies to stable 0.2.0 but a soak run against rc.1 is recommended).
+
 ---
 
 author: Claude
 created: 2026-07-07 20:08
+
 ---
+
 NuGet indexing verified: both `Huml.Net 0.2.0-rc.1` and `Huml.Net.SourceGeneration 0.2.0-rc.1` are now listed in the public flat-container index. Release mechanics for rc.1 are fully complete. Remaining before stable 0.2.0: RC soak over the feedback window, examples-repo CI against the published rc.1, then the non-prerelease v0.2.0 tag/release with README/docs beta-caveat removal.
+
+---
+
+author: Claude
+created: 2026-12-10T11:28:05Z
+
+---
+
+**RadKit soak feedback (2026-12-10): GitHub #53–#59 triaged; fixes for #53–#58 implemented on local branch `fix/radkit-issues-53-58` (uncommitted, awaiting Richard's review).** All are internal changes with NO public API change (PublicApiAnalyzers green): TASK-034 (#53 empty root unreadable), TASK-035 (#54 nan/inf into object), TASK-036 (#55 ulong range — note: AST `HumlScalar.Value` can now be `ulong`, documented as a 'Changed' entry), TASK-037 (#56 lenient ISO 8601 reading), TASK-006 (#57 Guid/Uri/Version), TASK-038 (#58 collectible-ALC cache leak). #59 is a public-API design item, parked as TASK-039 pending approval and target release.
+
+**Release-line decision needed:** docs/versioning.md says rc = critical fixes only. #53–#55 are round-trip failures of the library's own output (data written that cannot be read back) and #58 is a process-lifetime leak for plug-in hosts — I recommend cutting **0.2.0-rc.2** with all six and restarting the soak, rather than shipping 0.2.0 stable without them. #56/#57 are behaviour widenings (more input accepted, Guid/Uri/Version now scalars); if they are judged non-critical they could be held for 0.2.1, but they are on the same branch and would need splitting out.
+
+**CI is currently red on main for an unrelated reason:** advisory GHSA-23fw-v26w-5fgq (published 2026-09-08) flags Microsoft.Build.Tasks.Git 10.0.300 (transitive via Microsoft.SourceLink.GitHub), and NU1902 is an error under TreatWarningsAsErrors — so every build fails, including all open dependabot PRs (e.g. #52 is red). The branch bumps SourceLink to the patched 10.0.303 (build-only, PrivateAssets=All, no consumer impact). Merge that first (or cherry-pick it to main) to unblock CI and the dependabot PRs.
+
+---
+
+author: Claude
+created: 2026-12-10T11:39:18Z
+
+---
+
+**Decision 2026-12-10 (Richard): the RadKit fixes ship as 0.2.0-rc.2**, restarting the RC soak before stable 0.2.0. All six (TASK-034/035/036/037/006/038) go in, plus the SourceLink 10.0.303 bump and global.json moved to SDK 10.0.400 / rollForward latestFeature (C# Dev Kit needs >= 10.0.400). TASK-039 (#59) is targeted at 0.2.1, not rc.2. Branch `fix/radkit-issues-53-58` committed and pushed with a PR opened. Remaining after merge (needs approval at the time, as with rc.1): roll CHANGELOG [Unreleased] -> [0.2.0-rc.2], tag `v0.2.0-rc.2` (publish.yml auto-publishes on tag push), GitHub pre-release, NuGet indexing check, then close #53-#58.
+
 ---
 <!-- COMMENTS:END -->

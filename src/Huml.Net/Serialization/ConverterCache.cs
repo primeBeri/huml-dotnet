@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Huml.Net.Parser;
@@ -18,7 +17,8 @@ namespace Huml.Net.Serialization;
 internal static class ConverterCache
 {
     // Converter instance cache: converterType → single shared instance (converters are stateless).
-    private static readonly ConcurrentDictionary<Type, HumlConverter> InstanceCache = new();
+    // Collectible-aware: a converter type from a plug-in context does not root that context.
+    private static readonly TypeKeyedCache<HumlConverter> InstanceCache = new();
 
     /// <summary>
     /// Returns the effective converter for <paramref name="targetType"/> from type-level
