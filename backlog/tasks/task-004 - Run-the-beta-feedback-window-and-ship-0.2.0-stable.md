@@ -4,7 +4,7 @@ title: Run the beta feedback window and ship 0.2.0 stable
 status: To Do
 assignee: []
 created_date: '2026-06-12T23:28:00Z'
-updated_date: '2026-12-10T11:39:18Z'
+updated_date: '2026-12-10T11:58:16Z'
 labels:
   - release
 milestone: m-0
@@ -115,6 +115,32 @@ created: 2026-12-10T11:39:18Z
 ---
 
 **Decision 2026-12-10 (Richard): the RadKit fixes ship as 0.2.0-rc.2**, restarting the RC soak before stable 0.2.0. All six (TASK-034/035/036/037/006/038) go in, plus the SourceLink 10.0.303 bump and global.json moved to SDK 10.0.400 / rollForward latestFeature (C# Dev Kit needs >= 10.0.400). TASK-039 (#59) is targeted at 0.2.1, not rc.2. Branch `fix/radkit-issues-53-58` committed and pushed with a PR opened. Remaining after merge (needs approval at the time, as with rc.1): roll CHANGELOG [Unreleased] -> [0.2.0-rc.2], tag `v0.2.0-rc.2` (publish.yml auto-publishes on tag push), GitHub pre-release, NuGet indexing check, then close #53-#58.
+
+---
+
+author: Claude
+created: 2026-12-10T11:50:57Z
+
+---
+
+**0.2.0-rc.2 RELEASED** (2026-12-10, with Richard's explicit approval).
+
+- PR #60 (RadKit fixes #53–#58) merged by Richard as 2a918f7.
+- Dependabot #52 fixed and squash-merged as 09bd2e0: main merged into the branch, the SourceLink conflict resolved to dependabot's 10.0.401 (newer, also patched), and the three new Meziantou 3.0.291 MA0054 errors fixed by embedding MissingMethodException as innerException (no API or message change). Note: #52 had been red since 2026-10-02 because of MA0054, not only the SourceLink advisory. Still open and out of scope for an rc: #42/#48/#50 (major bumps: xunit.runner.visualstudio 4, MinVer 8, xunit.v3 4) and #45 (actions-all).
+- Release prep PR #61 squash-merged as 4361109: CHANGELOG rolled to [0.2.0-rc.2] - 2026-12-10 with a fresh [Unreleased] (and the missing beta.2/rc.1 compare links added), README banner on rc.2, release notes in docs/plans/2026-12-10-0.2.0-rc.2-release-notes.md.
+- Lightweight tag `v0.2.0-rc.2` on 4361109 (matching rc.1). publish.yml run 48539245876 succeeded: both `Huml.Net.0.2.0-rc.2` and `Huml.Net.SourceGeneration.0.2.0-rc.2` pushed (HTTP Created).
+- GitHub pre-release: https://github.com/primeBeri/huml-dotnet/releases/tag/v0.2.0-rc.2
+
+Remaining before stable 0.2.0: NuGet indexing check (in progress), point the examples repo and RadKit at rc.2, agree the rc.2 soak end date (AC #1), then the non-prerelease v0.2.0.
+
+---
+
+author: Claude
+created: 2026-12-10T11:58:16Z
+
+---
+
+NuGet indexing verified (about 7.5 minutes after the push): both `Huml.Net 0.2.0-rc.2` and `Huml.Net.SourceGeneration 0.2.0-rc.2` are listed in the public flat-container index. Issues #53–#58 were auto-closed by #60 and each now has a 'released in rc.2' comment with its upgrade notes; #59 stays open (TASK-039, 0.2.1). The rc.2 release mechanics are complete. Remaining before stable 0.2.0: point the examples repo and RadKit at rc.2, agree the soak end date (AC #1), then the non-prerelease v0.2.0.
 
 ---
 <!-- COMMENTS:END -->
