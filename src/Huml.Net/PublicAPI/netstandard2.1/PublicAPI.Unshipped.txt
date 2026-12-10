@@ -1,1 +1,2 @@
 #nullable enable
+Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message, string? key, int line, int column, System.Exception! innerException) -> void

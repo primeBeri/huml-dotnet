@@ -117,8 +117,12 @@ public sealed class StringBackedScalarTests
     {
         var act = () => HumlSerializer.Deserialize<Ids>($"%HUML v0.2.0\n{key}: \"{raw}\"\n", Opts);
 
+        // Quoted type name and the value itself: before issue #63 the Guid? row only matched
+        // because the BCL text ("Unrecognized Guid format.") contained "Guid" while the message
+        // itself said 'Nullable`1'.
         act.Should().Throw<HumlDeserializeException>()
-            .WithMessage($"*{typeName}*")
+            .WithMessage($"*'{typeName}'*")
+            .WithMessage($"*\"{raw}\"*")
             .WithMessage($"*'{key}'*");
     }
 

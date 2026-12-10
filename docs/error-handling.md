@@ -44,6 +44,31 @@ Thrown when valid HUML cannot be mapped to the target .NET type.
 - `int? Line` — 1-based line number (may be `null` if no line context)
 - `int? Column` — 0-based column position (may be `null` if no column context)
 - `Message` format when key and line are available: `[line {line}, col {column}] Key '{key}': {description}`
+- `InnerException` — for a value that failed to convert, the original .NET exception
+  (`FormatException`, `OverflowException`, `InvalidCastException`, or `ArgumentException` for
+  `Version`); `null` otherwise
+
+#### Conversion errors name the value
+
+When a scalar cannot be converted to the target type, the message names the value as it
+appeared in the document and the target type (the underlying type for `T?` properties):
+
+```text
+[line 2, col 6] Key 'guid': Cannot convert "1111-not-a-guid" to 'Guid'.
+[line 4, col 7] Key 'port': Cannot convert 70000 to 'UInt16'. The value is outside the range of 'UInt16'.
+[line 5, col 6] Key 'day': Cannot convert "10/12/2026" to 'DateOnly'. Accepted ISO 8601 forms: yyyy-MM-dd.
+```
+
+- Strings are double-quoted; numbers, booleans, `null`, `nan` and `inf` appear as bare values.
+- Strings longer than 80 characters are cut, with `…` after the closing quote.
+- Newlines, tabs, control characters and invisible Unicode format characters (such as
+  bidirectional overrides) are escaped (`\n`, `‮`), so the message is always one line.
+
+> [!NOTE]
+> Because the value appears in the message, a secret held in a configuration file (a token
+> or a connection string, say) can reach a log or an error dialog if it fails to convert.
+> If your application logs these messages where that matters, log `Key` and `Line` instead
+> of `Message`.
 
 ### HumlSerializeException
 
