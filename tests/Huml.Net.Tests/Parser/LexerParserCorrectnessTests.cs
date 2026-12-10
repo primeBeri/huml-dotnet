@@ -111,8 +111,9 @@ public sealed class LexerParserCorrectnessTests
     [Fact]
     public void Cr03_large_decimal_overflow_throws_huml_parse_exception()
     {
-        // 9999999999999999999 > Int64.MaxValue (9223372036854775807)
-        const string input = "%HUML v0.2.0\nvalue: 9999999999999999999\n";
+        // 99999999999999999999 > UInt64.MaxValue (18446744073709551615), the top of the supported
+        // range since issue #55 (values between Int64.MaxValue and UInt64.MaxValue parse as ulong).
+        const string input = "%HUML v0.2.0\nvalue: 99999999999999999999\n";
 
         var act = () => HumlSerializer.Parse(input, V02);
         act.Should().Throw<HumlParseException>()

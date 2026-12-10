@@ -20,8 +20,9 @@ internal static class HumlDeserializer
     /// Caches the result of <c>GetInterface(IEnumerable&lt;&gt;.FullName)</c> per type to avoid
     /// per-call reflection cost for collection targets not caught by earlier dispatch branches.
     /// Stores <c>null</c> for types that do not implement <c>IEnumerable&lt;T&gt;</c>.
+    /// Collectible-aware: a plug-in collection type does not root its load context.
     /// </summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, Type?> IEnumerableInterfaceCache = new();
+    private static readonly TypeKeyedCache<Type?> IEnumerableInterfaceCache = new();
 
     // ── Public entry points ───────────────────────────────────────────────────
 
@@ -668,11 +669,8 @@ internal static class HumlDeserializer
             else
             {
                 // Check if target implements IEnumerable<T> — result cached per type.
-                if (!IEnumerableInterfaceCache.TryGetValue(targetType, out var iface))
-                {
-                    iface = targetType.GetInterface(typeof(IEnumerable<>).FullName!);
-                    IEnumerableInterfaceCache.TryAdd(targetType, iface);
-                }
+                var iface = IEnumerableInterfaceCache.GetOrAdd(targetType,
+                    static t => t.GetInterface(typeof(IEnumerable<>).FullName!));
                 isAssignableFromList = iface != null;
             }
 
@@ -773,7 +771,10 @@ internal static class HumlDeserializer
                 }
                 if (scalar.Kind == ScalarKind.Integer)
                 {
-                    return Enum.ToObject(underlying, Convert.ToInt64(scalar.Value, CultureInfo.InvariantCulture));
+                    // ulong only for literals above long.MaxValue (ulong-backed enums, issue #55).
+                    return scalar.Value is ulong bigValue
+                        ? Enum.ToObject(underlying, bigValue)
+                        : Enum.ToObject(underlying, Convert.ToInt64(scalar.Value, CultureInfo.InvariantCulture));
                 }
                 throw new HumlDeserializeException(
                     $"Cannot convert {scalar.Kind} to enum '{underlying.Name}'.",
@@ -801,24 +802,60 @@ internal static class HumlDeserializer
 
                     var raw = scalar.Value as string ?? string.Empty;
 
+                    // Date/time types: written in round-trip form, read from any of an explicit list of
+                    // invariant ISO 8601 forms (hand-written config, issue #56). An explicit list, not
+                    // culture-aware Parse, so locale forms such as 10/12/2026 stay rejected.
                     if (underlying == typeof(DateTime))
-                        return DateTime.ParseExact(raw, "O", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+                    {
+                        if (DateTime.TryParseExact(raw, DateTimeReadFormats, CultureInfo.InvariantCulture,
+                                DateTimeStyles.RoundtripKind, out var dateTime))
+                            return dateTime;
+                        throw DateTimeFormatError(raw, "DateTime", DateTimeAcceptedForms, key, line, column);
+                    }
 
                     if (underlying == typeof(DateTimeOffset))
-                        return DateTimeOffset.ParseExact(raw, "O", CultureInfo.InvariantCulture, DateTimeStyles.None);
+                    {
+                        // AssumeUniversal applies only to the literal-'Z' forms (no parsed offset); the
+                        // list has no offset-less form, so a value never picks up the machine's local offset.
+                        if (DateTimeOffset.TryParseExact(raw, DateTimeOffsetReadFormats, CultureInfo.InvariantCulture,
+                                DateTimeStyles.AssumeUniversal, out var dateTimeOffset))
+                            return dateTimeOffset;
+                        throw DateTimeFormatError(raw, "DateTimeOffset", DateTimeOffsetAcceptedForms, key, line, column);
+                    }
 
                     if (underlying == typeof(TimeSpan))
-                        return TimeSpan.ParseExact(raw, "c", CultureInfo.InvariantCulture);
+                    {
+                        if (TimeSpan.TryParseExact(raw, TimeSpanReadFormats, CultureInfo.InvariantCulture, out var timeSpan))
+                            return timeSpan;
+                        throw DateTimeFormatError(raw, "TimeSpan", TimeSpanAcceptedForms, key, line, column);
+                    }
 
 #if NET6_0_OR_GREATER
                     if (underlying == typeof(DateOnly))
                         return DateOnly.ParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
                     if (underlying == typeof(TimeOnly))
-                        return TimeOnly.ParseExact(raw, "HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture);
+                    {
+                        if (TimeOnly.TryParseExact(raw, TimeOnlyReadFormats, CultureInfo.InvariantCulture,
+                                DateTimeStyles.None, out var timeOnly))
+                            return timeOnly;
+                        throw DateTimeFormatError(raw, "TimeOnly", TimeOnlyAcceptedForms, key, line, column);
+                    }
 #endif
 
-                    // AllowReadingFromString gates only numeric targets; other IConvertible types (string→char, string→Guid, etc.)
+                    // String-backed scalars that are not IConvertible (issue #57). Parse failures
+                    // (FormatException, incl. UriFormatException; ArgumentException from Version.Parse)
+                    // are translated by the catch blocks below.
+                    if (underlying == typeof(Guid))
+                        return Guid.Parse(raw);
+
+                    if (underlying == typeof(Uri))
+                        return new Uri(raw, UriKind.RelativeOrAbsolute);
+
+                    if (underlying == typeof(Version))
+                        return Version.Parse(raw);
+
+                    // AllowReadingFromString gates only numeric targets; other IConvertible types (string→char, etc.)
                     // pass through unconditionally — this is intentional and matches STJ behaviour.
                     if (IsNumericType(underlying) &&
                         !(memberOverride ?? options.NumberHandling).HasFlag(HumlNumberHandling.AllowReadingFromString))
@@ -832,8 +869,16 @@ internal static class HumlDeserializer
 
                 case ScalarKind.Integer:
                 {
-                    // Parser produces long; use checked casts for common integral types to avoid
-                    // boxing/unboxing on the hot path while preserving OverflowException semantics.
+                    // The parser produces ulong only for literals above long.MaxValue (issue #55).
+                    // Convert.ChangeType widens into decimal/double/float/object and throws
+                    // OverflowException for any narrower integral target (translated below).
+                    if (scalar.Value is ulong)
+                        return underlying == typeof(ulong)
+                            ? scalar.Value
+                            : Convert.ChangeType(scalar.Value, underlying, CultureInfo.InvariantCulture);
+
+                    // Otherwise the parser produces long; use checked casts for common integral types to
+                    // avoid boxing/unboxing on the hot path while preserving OverflowException semantics.
                     var rawLong = (long)scalar.Value!;
                     return underlying switch
                     {
@@ -854,7 +899,8 @@ internal static class HumlDeserializer
                     return Convert.ChangeType(scalar.Value, underlying, CultureInfo.InvariantCulture);
 
                 case ScalarKind.NaN:
-                    if (underlying == typeof(double))
+                    // An untyped (object) target gets the natural CLR value, double (issue #54).
+                    if (underlying == typeof(double) || underlying == typeof(object))
                         return double.NaN;
                     if (underlying == typeof(float))
                         return float.NaN;
@@ -864,11 +910,9 @@ internal static class HumlDeserializer
 
                 case ScalarKind.Inf:
                 {
-                    // Value is the raw token string: "+inf", "-inf", or "inf"
-                    var raw = scalar.Value as string ?? string.Empty;
-                    bool isNegative = string.Equals(raw, "-inf", StringComparison.OrdinalIgnoreCase);
+                    bool isNegative = IsNegativeInfinity(scalar);
 
-                    if (underlying == typeof(double))
+                    if (underlying == typeof(double) || underlying == typeof(object))
                         return isNegative ? double.NegativeInfinity : double.PositiveInfinity;
                     if (underlying == typeof(float))
                         return isNegative ? float.NegativeInfinity : float.PositiveInfinity;
@@ -900,6 +944,13 @@ internal static class HumlDeserializer
                 $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
                 key, line, column);
         }
+        catch (ArgumentException ex) when (underlying == typeof(Version))
+        {
+            // Version.Parse reports too few/many components as ArgumentException.
+            throw new HumlDeserializeException(
+                $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
+                key, line, column);
+        }
         catch (OverflowException ex)
         {
             throw new HumlDeserializeException(
@@ -924,7 +975,16 @@ internal static class HumlDeserializer
     private static object? CoerceExtensionValue(HumlNode node, HumlOptions options)
     {
         if (node is HumlScalar scalar)
-            return scalar.Value;
+        {
+            // NaN/Inf scalars carry the raw token string; materialise them as doubles so they
+            // re-serialise as nan/inf literals rather than quoted strings (issue #54).
+            return scalar.Kind switch
+            {
+                ScalarKind.NaN => double.NaN,
+                ScalarKind.Inf => IsNegativeInfinity(scalar) ? double.NegativeInfinity : double.PositiveInfinity,
+                _ => scalar.Value,
+            };
+        }
 
         if (node is HumlDocument doc)
         {
@@ -960,6 +1020,57 @@ internal static class HumlDeserializer
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    // Accepted read forms for date/time types (issue #56). "FFFFFFF" makes the fractional
+    // seconds — and their decimal point — optional, so each pattern covers 0–7 digits. The
+    // serialiser's round-trip output ("O", "c", "HH:mm:ss.FFFFFFF") is a member of each list.
+    private static readonly string[] DateTimeReadFormats =
+    {
+        "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK",
+        "yyyy-MM-dd'T'HH:mmK",
+        "yyyy-MM-dd",
+    };
+
+    private static readonly string[] DateTimeOffsetReadFormats =
+    {
+        "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFzzz",
+        "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'",
+        "yyyy-MM-dd'T'HH:mmzzz",
+        "yyyy-MM-dd'T'HH:mm'Z'",
+    };
+
+    private static readonly string[] TimeSpanReadFormats = { "c", "g" };
+
+    private const string DateTimeAcceptedForms =
+        "yyyy-MM-ddTHH:mm[:ss[.fffffff]] optionally followed by Z or ±hh:mm, or yyyy-MM-dd";
+
+    private const string DateTimeOffsetAcceptedForms =
+        "yyyy-MM-ddTHH:mm[:ss[.fffffff]] followed by Z or ±hh:mm";
+
+    private const string TimeSpanAcceptedForms =
+        "[-][d.]hh:mm:ss[.fffffff] or [-][d:]h:mm:ss[.fffffff]";
+
+#if NET6_0_OR_GREATER
+    private static readonly string[] TimeOnlyReadFormats = { "HH:mm:ss.FFFFFFF", "HH:mm" };
+
+    private const string TimeOnlyAcceptedForms = "HH:mm or HH:mm:ss[.fffffff] (24-hour)";
+#endif
+
+    /// <summary>
+    /// Builds the deserialisation error for a string that matches none of a date/time type's
+    /// accepted read forms, naming those forms so a config author can correct the value.
+    /// </summary>
+    private static HumlDeserializeException DateTimeFormatError(
+        string raw, string typeName, string acceptedForms, string? key, int line, int column) =>
+        new($"Cannot convert \"{raw}\" to '{typeName}'. Accepted ISO 8601 forms: {acceptedForms}.",
+            key, line, column);
+
+    /// <summary>
+    /// Returns <c>true</c> when an <see cref="ScalarKind.Inf"/> scalar is negative. Its value is the
+    /// raw token string: <c>"+inf"</c>, <c>"-inf"</c>, or <c>"inf"</c>.
+    /// </summary>
+    private static bool IsNegativeInfinity(HumlScalar scalar) =>
+        string.Equals(scalar.Value as string, "-inf", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Throws <see cref="HumlDeserializeException"/> if <paramref name="value"/> is null but

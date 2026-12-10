@@ -64,6 +64,7 @@ Regression coverage: `tests/Huml.Net.Tests/Lexer/SpecComplianceFixTests.cs` (35 
 ### Implementation-defined behaviour (documented, spec is silent)
 
 - **Integer width:** int64; decimal overflow throws `HumlParseException`. **Hex/octal/binary wrap via two's complement** (`0xFFFFFFFFFFFFFFFF` → `-1`) — inconsistent with the decimal path; recommend aligning (overflow error) in G3. (Probe S15.)
+  *Update (after 0.2.0-rc.1, issue #55):* the supported range is now `long.MinValue` to `ulong.MaxValue`, so every integer the serialiser writes (including `ulong`) reads back. Values that fit in `long` are `long`; larger positive values are `ulong`. No literal wraps; anything outside the range throws `HumlParseException`.
 - **BOM:** a leading U+FEFF is rejected ("Unexpected character"). Spec is silent. go-huml behaviour unverified; consider tolerating and stripping.
 - **`\/` escape:** accepted in single-line strings. Not in the spec's escape table, but required by upstream fixture `quoted_string_with_all_escapes`.
 

@@ -27,7 +27,7 @@ All AST nodes are `public sealed record` types in the `Huml.Net.Parser` namespac
 | Kind      | Runtime Type of `Value`         | Example HUML   |
 | --------- | ------------------------------- | -------------- |
 | `String`  | `string`                        | `key: "hello"` |
-| `Integer` | `long`                          | `key: 42`      |
+| `Integer` | `long`, or `ulong` above `long.MaxValue` | `key: 42`      |
 | `Float`   | `double`                        | `key: 3.14`    |
 | `Bool`    | `bool`                          | `key: true`    |
 | `Null`    | `null`                          | `key: null`    |
@@ -35,6 +35,8 @@ All AST nodes are `public sealed record` types in the `Huml.Net.Parser` namespac
 | `Inf`     | `string` (`"+inf"` or `"-inf"`) | `key: +inf`    |
 
 Note: `NaN` and `Inf` scalars carry the raw token string in `Value` rather than `null`, so that sign information (`+inf` vs `-inf`) is preserved for downstream consumers.
+
+Note: an `Integer` scalar's `Value` is a `long` whenever the literal fits, which covers almost every document. A positive literal between `long.MaxValue` and `ulong.MaxValue` (`18446744073709551615`) is a `ulong`, so a pattern that matches only `long` misses it. Literals outside `long.MinValue`..`ulong.MaxValue` are rejected with `HumlParseException`.
 
 ## Basic Traversal
 
@@ -64,6 +66,10 @@ foreach (HumlNode entry in doc.Entries)
     {
         case HumlMapping { Key: var key, Value: HumlScalar { Kind: ScalarKind.Integer, Value: long n } }:
             Console.WriteLine($"{key}: integer {n}");
+            break;
+
+        case HumlMapping { Key: var key, Value: HumlScalar { Kind: ScalarKind.Integer, Value: ulong big } }:
+            Console.WriteLine($"{key}: integer {big} (above long.MaxValue)");
             break;
 
         case HumlMapping { Key: var key, Value: HumlSequence seq }:
