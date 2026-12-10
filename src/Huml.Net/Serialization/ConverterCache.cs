@@ -97,10 +97,10 @@ internal static class ConverterCache
             {
                 instance = Activator.CreateInstance(t);
             }
-            catch (MissingMethodException)
+            catch (MissingMethodException ex)
             {
                 throw new InvalidOperationException(
-                    $"Converter type '{t.Name}' has no accessible parameterless constructor.");
+                    $"Converter type '{t.Name}' has no accessible parameterless constructor.", ex);
             }
             return instance as HumlConverter
                 ?? throw new InvalidOperationException(
