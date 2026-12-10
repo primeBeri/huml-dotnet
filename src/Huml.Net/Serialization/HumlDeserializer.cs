@@ -766,7 +766,7 @@ internal static class HumlDeserializer
                     if (EnumNameCache.TryParse(underlying, raw, options.PropertyNamingPolicy, out var enumResult))
                         return enumResult;
                     throw new HumlDeserializeException(
-                        $"Value \"{raw}\" is not a valid member of enum '{underlying.Name}'.",
+                        $"Value {ErrorValueFormatter.FormatString(raw)} is not a valid member of enum '{underlying.Name}'.",
                         key, line, column);
                 }
                 if (scalar.Kind == ScalarKind.Integer)
@@ -777,7 +777,7 @@ internal static class HumlDeserializer
                         : Enum.ToObject(underlying, Convert.ToInt64(scalar.Value, CultureInfo.InvariantCulture));
                 }
                 throw new HumlDeserializeException(
-                    $"Cannot convert {scalar.Kind} to enum '{underlying.Name}'.",
+                    $"Cannot convert {ErrorValueFormatter.Format(scalar)} to enum '{underlying.Name}'.",
                     key, line, column);
             }
 
@@ -832,7 +832,12 @@ internal static class HumlDeserializer
 
 #if NET6_0_OR_GREATER
                     if (underlying == typeof(DateOnly))
-                        return DateOnly.ParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+                    {
+                        if (DateOnly.TryParseExact(raw, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                                DateTimeStyles.None, out var dateOnly))
+                            return dateOnly;
+                        throw DateTimeFormatError(raw, "DateOnly", "yyyy-MM-dd", key, line, column);
+                    }
 
                     if (underlying == typeof(TimeOnly))
                     {
@@ -860,7 +865,7 @@ internal static class HumlDeserializer
                     if (IsNumericType(underlying) &&
                         !(memberOverride ?? options.NumberHandling).HasFlag(HumlNumberHandling.AllowReadingFromString))
                         throw new HumlDeserializeException(
-                            $"Cannot assign string scalar to numeric type '{underlying.Name}'. " +
+                            $"Cannot assign string scalar {ErrorValueFormatter.FormatString(raw)} to numeric type '{underlying.Name}'. " +
                             $"Set HumlOptions.NumberHandling = HumlNumberHandling.AllowReadingFromString to allow this.",
                             key, line, column);
 
@@ -905,7 +910,7 @@ internal static class HumlDeserializer
                     if (underlying == typeof(float))
                         return float.NaN;
                     throw new HumlDeserializeException(
-                        $"Cannot convert NaN to type '{targetType.Name}'.",
+                        $"Cannot convert {ErrorValueFormatter.Format(scalar)} to '{underlying.Name}'. Only float and double accept nan.",
                         key, line, column);
 
                 case ScalarKind.Inf:
@@ -918,7 +923,7 @@ internal static class HumlDeserializer
                         return isNegative ? float.NegativeInfinity : float.PositiveInfinity;
 
                     throw new HumlDeserializeException(
-                        $"Cannot convert Inf to type '{targetType.Name}'.",
+                        $"Cannot convert {ErrorValueFormatter.Format(scalar)} to '{underlying.Name}'. Only float and double accept inf.",
                         key, line, column);
                 }
 
@@ -932,31 +937,29 @@ internal static class HumlDeserializer
         {
             throw; // re-throw our own exceptions as-is
         }
-        catch (InvalidCastException ex)
+        catch (Exception ex) when (ex is InvalidCastException or FormatException or OverflowException
+                                   // Version.Parse reports too few/many components as ArgumentException.
+                                   || (ex is ArgumentException && underlying == typeof(Version)))
         {
+            // The message names the value (issue #63) but not ex.Message: on .NET 8+ some BCL
+            // messages repeat the value untruncated. The original exception is kept as the inner one.
             throw new HumlDeserializeException(
-                $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
-                key, line, column);
+                $"Cannot convert {ErrorValueFormatter.Format(scalar)} to '{underlying.Name}'.{ConversionHint(ex, underlying)}",
+                key, line, column, ex);
         }
-        catch (FormatException ex)
-        {
-            throw new HumlDeserializeException(
-                $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
-                key, line, column);
-        }
-        catch (ArgumentException ex) when (underlying == typeof(Version))
-        {
-            // Version.Parse reports too few/many components as ArgumentException.
-            throw new HumlDeserializeException(
-                $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
-                key, line, column);
-        }
-        catch (OverflowException ex)
-        {
-            throw new HumlDeserializeException(
-                $"Cannot convert {scalar.Kind} to '{targetType.Name}': {ex.Message}",
-                key, line, column);
-        }
+    }
+
+    /// <summary>
+    /// Returns a short explanation to append to a conversion error, or an empty string when the
+    /// value and target type already say everything a config author needs.
+    /// </summary>
+    private static string ConversionHint(Exception ex, Type underlying)
+    {
+        if (ex is OverflowException)
+            return $" The value is outside the range of '{underlying.Name}'.";
+        if (underlying == typeof(Version))
+            return " Expected major.minor[.build[.revision]], e.g. \"1.2.3\".";
+        return string.Empty;
     }
 
     // ── Extension value coercion ──────────────────────────────────────────────
@@ -1062,7 +1065,7 @@ internal static class HumlDeserializer
     /// </summary>
     private static HumlDeserializeException DateTimeFormatError(
         string raw, string typeName, string acceptedForms, string? key, int line, int column) =>
-        new($"Cannot convert \"{raw}\" to '{typeName}'. Accepted ISO 8601 forms: {acceptedForms}.",
+        new($"Cannot convert {ErrorValueFormatter.FormatString(raw)} to '{typeName}'. Accepted ISO 8601 forms: {acceptedForms}.",
             key, line, column);
 
     /// <summary>

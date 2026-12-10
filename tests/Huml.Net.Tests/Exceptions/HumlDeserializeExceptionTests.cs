@@ -98,4 +98,25 @@ public class HumlDeserializeExceptionTests
         ex.Message.Should().Be("bare error");
         ex.Column.Should().Be(0);
     }
+
+    [Fact]
+    public void Five_param_ctor_sets_position_and_inner_exception()
+    {
+        var inner = new FormatException("boom");
+        var ex = new HumlDeserializeException("type mismatch", "myKey", 42, 7, inner);
+
+        ex.Message.Should().Be("[line 42, col 7] Key 'myKey': type mismatch");
+        ex.Key.Should().Be("myKey");
+        ex.Line.Should().Be(42);
+        ex.Column.Should().Be(7);
+        ex.InnerException.Should().BeSameAs(inner);
+    }
+
+    [Fact]
+    public void Five_param_ctor_null_key_emits_message_as_is()
+    {
+        var ex = new HumlDeserializeException("bare error", null, 1, 0, new OverflowException());
+        ex.Message.Should().Be("bare error");
+        ex.InnerException.Should().BeOfType<OverflowException>();
+    }
 }

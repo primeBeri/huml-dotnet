@@ -10,7 +10,18 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 
 ## [Unreleased]
 
-(no changes yet)
+### Added
+
+- **`HumlDeserializeException(string message, string? key, int line, int column, Exception innerException)`.** Builds the same `[line, col] Key '…':` message as the four-argument constructor and also keeps the exception that caused the error. Additive public API (docs/internals/api-freeze.md). (TASK-040)
+
+### Changed
+
+- **Conversion errors name the value that failed.** When a scalar cannot be converted to its target type, `HumlDeserializeException.Message` now includes the value as written: `Key 'guid': Cannot convert "1111-not-a-guid" to 'Guid'.` (previously `Cannot convert String to 'Guid': Unrecognized Guid format.`). This applies to `Guid`, `Uri`, `Version`, integer overflow, `nan`/`inf` into integral types, non-string values into enums, and quoted numbers without `AllowReadingFromString`. Strings are quoted and cut at 80 characters with a trailing `…`. Newlines, control characters and invisible format characters are escaped, so a message is always one line. Enum-name and date/time errors, which already showed the value, now quote, cut and escape it the same way. The .NET exception text is no longer appended; the original exception is now available as `InnerException`. Overflow errors say the value is out of range, and `Version` errors give the expected shape. **Values now appear in error messages:** if you log `Message` where a failing configuration value could be sensitive, log `Key` and `Line` instead. See [Error Handling](docs/error-handling.md#conversion-errors-name-the-value). Fixes [#63](https://github.com/primeBeri/huml-dotnet/issues/63). (TASK-040)
+- **A malformed `DateOnly` reports its accepted form** (`yyyy-MM-dd`), like `DateTime`, `DateTimeOffset`, `TimeSpan` and `TimeOnly`, instead of the .NET parser's message. (TASK-040)
+
+### Fixed
+
+- **Errors for nullable targets name the right type.** A conversion error on a `Guid?`, `int?` or other `Nullable<T>` property said ``'Nullable`1'``; it now names the underlying type (`'Guid'`, `'Int32'`). (TASK-040)
 
 ## [0.2.0-rc.2] - 2026-12-10
 

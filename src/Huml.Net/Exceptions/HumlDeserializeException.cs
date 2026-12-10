@@ -61,10 +61,32 @@ public sealed class HumlDeserializeException : Exception
     /// <param name="line">The 1-based line number where the error occurred.</param>
     /// <param name="column">The 0-based column position where the error occurred.</param>
     public HumlDeserializeException(string message, string? key, int line, int column)
-        : base(key is null ? message : $"[line {line}, col {column}] Key '{key}': {message}")
+        : base(FormatDiagnosticMessage(message, key, line, column))
     {
         Key = key;
         Line = line;
         Column = column;
     }
+
+    /// <summary>
+    /// Initialises a new instance with a diagnostic message, optional key, line number, column
+    /// position, and a reference to the exception that caused this one. The message is formatted
+    /// exactly as by <see cref="HumlDeserializeException(string, string?, int, int)"/>.
+    /// </summary>
+    /// <param name="message">Description of the deserialisation error.</param>
+    /// <param name="key">The HUML key where the error occurred, or <c>null</c> when there is no enclosing key.</param>
+    /// <param name="line">The 1-based line number where the error occurred.</param>
+    /// <param name="column">The 0-based column position where the error occurred.</param>
+    /// <param name="innerException">The exception that caused the current exception (e.g. the
+    /// <see cref="FormatException"/> or <see cref="OverflowException"/> raised while converting a value).</param>
+    public HumlDeserializeException(string message, string? key, int line, int column, Exception innerException)
+        : base(FormatDiagnosticMessage(message, key, line, column), innerException)
+    {
+        Key = key;
+        Line = line;
+        Column = column;
+    }
+
+    private static string FormatDiagnosticMessage(string message, string? key, int line, int column) =>
+        key is null ? message : $"[line {line}, col {column}] Key '{key}': {message}";
 }

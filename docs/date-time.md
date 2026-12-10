@@ -37,7 +37,8 @@ offset: reading one without would silently stamp the machine's local offset on i
 same file would mean different instants on different machines.
 
 A value that matches none of the forms throws `HumlDeserializeException`. The message names
-the key, the line, and the accepted forms.
+the key, the line, the value (see [Error Handling](error-handling.md#conversion-errors-name-the-value)),
+and the accepted forms. `DateOnly` reports its accepted form the same way.
 
 ## Usage
 
