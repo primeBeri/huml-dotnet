@@ -201,11 +201,11 @@ internal sealed record PropertyDescriptor(
                     {
                         instance = Activator.CreateInstance(converterAttr.ConverterType);
                     }
-                    catch (MissingMethodException)
+                    catch (MissingMethodException ex)
                     {
                         throw new InvalidOperationException(
                             $"Converter type '{converterAttr.ConverterType.Name}' has no accessible " +
-                            "parameterless constructor.");
+                            "parameterless constructor.", ex);
                     }
                     converter = instance as HumlConverter
                         ?? throw new InvalidOperationException(

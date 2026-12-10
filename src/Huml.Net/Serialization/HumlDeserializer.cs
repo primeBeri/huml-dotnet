@@ -340,10 +340,10 @@ internal static class HumlDeserializer
                     ?? throw new HumlDeserializeException(
                         $"Type '{targetType.Name}' has no accessible parameterless constructor.");
             }
-            catch (MissingMethodException)
+            catch (MissingMethodException ex)
             {
                 throw new HumlDeserializeException(
-                    $"Type '{targetType.Name}' has no accessible parameterless constructor.");
+                    $"Type '{targetType.Name}' has no accessible parameterless constructor.", ex);
             }
             catch (System.Reflection.TargetInvocationException ex)
             {
