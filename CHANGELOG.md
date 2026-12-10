@@ -10,6 +10,10 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 
 ## [Unreleased]
 
+(no changes yet)
+
+## [0.2.0-rc.2] - 2026-12-10
+
 ### Added
 
 - **Documentation: section landing pages and an examples page.** New `docs/how-to-guides.md`, `docs/reference.md`, and `docs/explanation.md` landing pages give each docs section a real home, and `docs/examples.md` surfaces the companion [huml-dotnet-examples](https://github.com/primeBeri/huml-dotnet-examples) repository (E01–E13 runnable examples + BenchmarkDotNet suite) directly on the site with an `Examples` navbar entry.
@@ -28,10 +32,9 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 - **Huml.Net no longer keeps plug-in assemblies loaded.** Its static type caches (property metadata, enum names, converter instances and resolutions, polymorphism metadata, collection-interface lookups) held strong references to every type they saw, so deserialising into a type from a collectible `AssemblyLoadContext` rooted that context and it could never unload — each hot reload leaked a copy. Types (and naming policies) from collectible contexts are now cached weakly; types from ordinary assemblies keep the existing fast path. No API change. Fixes [#58](https://github.com/primeBeri/huml-dotnet/issues/58). (TASK-038)
 - **Missing-constructor errors keep their cause.** The exceptions thrown when a converter type (`[HumlConverter]` or registered by type) or a deserialisation target has no accessible parameterless constructor now carry the original `MissingMethodException` as `InnerException`. The message and exception type are unchanged.
 - **Build: patched SourceLink.** `Microsoft.SourceLink.GitHub` (build-time only, `PrivateAssets="All"`) bumped 10.0.300 → 10.0.401 (via 10.0.303) for advisory [GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq) in its transitive `Microsoft.Build.Tasks.Git`; with `TreatWarningsAsErrors` the NuGet audit warning was failing every build. No change to the shipped package's dependencies. The same maintenance update moves the build-time analyser `Meziantou.Analyzer` to 3.0.291 and the test-only `Microsoft.NET.Test.Sdk` and `AwesomeAssertions` packages forward ([#52](https://github.com/primeBeri/huml-dotnet/pull/52)).
-
 - **Documentation site: dead links in the navbar "Docs" dropdown.** The four section headers (Tutorial, How-to guides, Reference, Explanation) had no `href` in `docs/toc.yml`, and the docfx modern template renders href-less dropdown entries as links to `/undefined` (HTTP 404). Every first-level TOC node now carries an `href` to its landing page.
 - **README documentation links now resolve everywhere.** The Documentation section previously listed repo-relative `docs/*.md` paths, which never reached the published site and rendered broken on nuget.org (the README ships inside the package). Key entry points now link to the published site pages.
-- **Stale version references.** The README banner now reflects the `0.2.0-rc.1` release line, and the site landing page no longer refers to the pre-rename `Huml` facade.
+- **Stale version references.** The README banner now names the current release, and the site landing page no longer refers to the pre-rename `Huml` facade.
 
 ## [0.2.0-rc.1] - 2026-07-07
 
@@ -244,7 +247,10 @@ Initial alpha release.
 - **Public API:** `System.Text.Json`-style static `Huml` facade with `Serialize`, `Deserialize`, and `Parse` overloads.
 - **CI/NuGet:** GitHub Actions pipeline with SourceLink, MinVer, and OIDC Trusted Publishing.
 
-[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.1...HEAD
+[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.2...HEAD
+[0.2.0-rc.2]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.1...v0.2.0-rc.2
+[0.2.0-rc.1]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.2...v0.2.0-rc.1
+[0.2.0-beta.2]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.1...v0.2.0-beta.2
 [0.2.0-beta.1]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-alpha.4...v0.2.0-beta.1
 [0.2.0-alpha.4]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-alpha.3...v0.2.0-alpha.4
 [0.2.0-alpha.3]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-alpha.2...v0.2.0-alpha.3
