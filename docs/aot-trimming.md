@@ -32,6 +32,9 @@ ILLink warning IL2026: HumlSerializer.Serialize<T> requires unreferenced code...
 ILLink warning IL3050: HumlSerializer.Serialize<T> requires dynamic code...
 ```
 
+The warning text says that a trim- or NativeAOT-safe overload is not supported yet, and points
+to the source generator (`HumlOptions.TypeInfoResolver`) for reflection-free metadata.
+
 This is a *compile-time warning*, not a runtime failure. The warnings alert you that
 serialisation and deserialisation use reflection and may not work correctly in a fully trimmed
 binary unless you preserve the relevant types.

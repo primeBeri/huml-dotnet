@@ -70,20 +70,24 @@ public sealed class FloatIntoIntegerTests
     [Fact]
     public void Float_beyond_the_range_throws()
     {
-        Fail<Numbers>("I: 1e20").Message.Should().EndWith($"Cannot convert 1E+20 to 'Int32'. {Hint}");
+        Fail<Numbers>("I: 1e20").Message.Should().EndWith($"Cannot convert 1e20 to 'Int32'. {Hint}");
     }
 
     // ── Policy: whole-valued floats are rejected too (System.Text.Json parity) ─
 
+    // The message quotes the literal as written, so the decimal point or exponent the error is
+    // about stays visible (RadKit rc.3 feedback: "2025.0" used to be shown as "2025").
     [Theory]
-    [InlineData("1.0", "1")]
-    [InlineData("1e3", "1000")]
-    [InlineData("1E+3", "1000")]
-    [InlineData("-0.0", "-0")]
-    [InlineData("8080.0", "8080")]
-    public void Whole_valued_float_into_int_throws(string literal, string shown)
+    [InlineData("1.0")]
+    [InlineData("1e3")]
+    [InlineData("1E+3")]
+    [InlineData("-0.0")]
+    [InlineData("8080.0")]
+    [InlineData("2025.0")]
+    [InlineData("1_000.0")]
+    public void Whole_valued_float_into_int_throws(string literal)
     {
-        Fail<Numbers>($"I: {literal}").Message.Should().EndWith($"Cannot convert {shown} to 'Int32'. {Hint}");
+        Fail<Numbers>($"I: {literal}").Message.Should().EndWith($"Cannot convert {literal} to 'Int32'. {Hint}");
     }
 
     [Theory]
@@ -97,7 +101,7 @@ public sealed class FloatIntoIntegerTests
     [InlineData("MaybeI", "Int32")]
     public void Every_integer_type_rejects_a_float(string key, string typeName)
     {
-        Fail<Numbers>($"{key}: 2.0").Message.Should().EndWith($"Cannot convert 2 to '{typeName}'. {Hint}");
+        Fail<Numbers>($"{key}: 2.0").Message.Should().EndWith($"Cannot convert 2.0 to '{typeName}'. {Hint}");
     }
 
     // ── Every route into an integer slot follows the same rule ──────────────

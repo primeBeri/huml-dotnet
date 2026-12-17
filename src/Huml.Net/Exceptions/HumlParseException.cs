@@ -11,12 +11,16 @@ public sealed class HumlParseException : Exception
     /// <summary>0-based column where the error was detected.</summary>
     public int Column { get; }
 
-    /// <summary>Initialises a new instance with an error message and source position.</summary>
+    /// <summary>
+    /// Initialises a new instance with an error message and source position. The formatted
+    /// message is <c>[line {line}, col {column}] {message}</c>, the same location format
+    /// <see cref="HumlDeserializeException"/> uses.
+    /// </summary>
     /// <param name="message">Description of the parse error.</param>
     /// <param name="line">1-based line number.</param>
     /// <param name="column">0-based column.</param>
     public HumlParseException(string message, int line, int column)
-        : base($"[{line}:{column}] {message}")
+        : base($"[line {line}, col {column}] {message}")
     {
         Line = line;
         Column = column;

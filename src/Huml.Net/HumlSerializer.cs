@@ -15,12 +15,14 @@ namespace Huml.Net;
 public static class HumlSerializer
 {
     private const string RequiresUnreferencedCodeMessage =
-        "HUML serialisation and deserialisation require types that cannot be statically " +
-        "analysed. Use a future HumlTypeInfo overload for NativeAOT applications.";
+        "HUML serialisation and deserialisation use reflection over types that cannot be " +
+        "statically analysed. A trim-safe overload is not supported yet; the source generator " +
+        "(HumlOptions.TypeInfoResolver) supplies reflection-free metadata for your types.";
 
     private const string RequiresDynamicCodeMessage =
         "HUML serialisation and deserialisation may require runtime code generation. " +
-        "Use a future HumlTypeInfo overload for NativeAOT applications.";
+        "A NativeAOT-safe overload is not supported yet; the source generator " +
+        "(HumlOptions.TypeInfoResolver) supplies reflection-free metadata for your types.";
 
     /// <summary>Serialises <paramref name="value"/> to a HUML string.</summary>
     /// <typeparam name="T">The type of the value to serialise.</typeparam>

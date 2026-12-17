@@ -25,7 +25,7 @@ their nullable forms) accepts only an integer literal: decimal, hex, octal or bi
 `-0.0`, matching `System.Text.Json`:
 
 ```text
-port: 8080.0   →  Key 'port': Cannot convert 8080 to 'Int32'. Integer types need an integer literal, without a decimal point or exponent.
+port: 8080.0   →  [line 1, col 6] Key 'port': Cannot convert 8080.0 to 'Int32'. Integer types need an integer literal, without a decimal point or exponent.
 ```
 
 Values are never rounded or truncated, so a document can't silently load a different number

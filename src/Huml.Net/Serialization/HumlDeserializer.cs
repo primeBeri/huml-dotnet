@@ -169,14 +169,14 @@ internal static class HumlDeserializer
     {
         if (descriptor.Converter != null)
         {
-            var v = descriptor.Converter.ReadObject(valueNode);
+            var v = ReadWithConverter(descriptor.Converter, valueNode, key);
             ThrowIfNullForNonNullable(v, descriptor.Property.PropertyType, key,
                 GetNodeLine(valueNode), GetNodeColumn(valueNode));
             return v;
         }
         if (ConverterCache.TryGet(descriptor.Property.PropertyType, options) is { } c)
         {
-            var v = c.ReadObject(valueNode);
+            var v = ReadWithConverter(c, valueNode, key);
             ThrowIfNullForNonNullable(v, descriptor.Property.PropertyType, key,
                 GetNodeLine(valueNode), GetNodeColumn(valueNode));
             return v;
@@ -201,7 +201,7 @@ internal static class HumlDeserializer
         var typeConverter = ConverterCache.TryGet(targetType, options);
         if (typeConverter != null)
         {
-            var result = typeConverter.ReadObject(node);
+            var result = ReadWithConverter(typeConverter, node, key: null);
             ThrowIfNullForNonNullable(result, targetType, key: string.Empty, line: GetNodeLine(node), column: GetNodeColumn(node));
             return result;
         }
@@ -1084,6 +1084,43 @@ internal static class HumlDeserializer
     /// </summary>
     private static bool IsNegativeInfinity(HumlScalar scalar) =>
         string.Equals(scalar.Value as string, "-inf", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Invokes a converter's <c>Read</c>, so a failure inside user code is reported like every
+    /// other deserialisation error: as a <see cref="HumlDeserializeException"/> carrying the key
+    /// and source position, with the original exception as <see cref="Exception.InnerException"/>.
+    /// </summary>
+    /// <remarks>
+    /// A <see cref="HumlDeserializeException"/> that already has a position (for example from a
+    /// nested <c>HumlSerializer.Deserialize</c> call) passes through unchanged; one without a
+    /// position is re-raised with this value's key and position added. Cancellation and
+    /// out-of-memory are never wrapped.
+    /// </remarks>
+    private static object? ReadWithConverter(HumlConverter converter, HumlNode node, string? key)
+    {
+        try
+        {
+            return converter.ReadObject(node);
+        }
+        catch (HumlDeserializeException ex) when (ex.Line is null && ex.Key is null)
+        {
+            throw new HumlDeserializeException(ex.Message, key, node.Line, node.Column, ex);
+        }
+        catch (Exception ex) when (ex is not (HumlDeserializeException or OperationCanceledException or OutOfMemoryException))
+        {
+            throw new HumlDeserializeException(
+                $"Converter '{ConverterDisplayName(converter)}' threw {ex.GetType().Name}: {ex.Message}",
+                key, node.Line, node.Column, ex);
+        }
+    }
+
+    /// <summary>The converter's type name without a generic arity suffix (<c>ListConverter</c>, not <c>ListConverter`1</c>).</summary>
+    private static string ConverterDisplayName(HumlConverter converter)
+    {
+        var name = ConverterCache.UnwrapForDisplay(converter).GetType().Name;
+        int tick = name.IndexOf('`', StringComparison.Ordinal);
+        return tick < 0 ? name : name.Substring(0, tick);
+    }
 
     /// <summary>
     /// Throws <see cref="HumlDeserializeException"/> if <paramref name="value"/> is null but
