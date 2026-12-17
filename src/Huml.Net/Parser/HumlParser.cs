@@ -298,9 +298,9 @@ internal ref struct HumlParser
         TokenType.String  => new HumlScalar(ScalarKind.String,  tok.Value)
                                 { Line = tok.Line, Column = tok.Column },
         TokenType.Int     => new HumlScalar(ScalarKind.Integer, ParseInt(tok.Value!, tok.Line, tok.Column))
-                                { Line = tok.Line, Column = tok.Column },
+                                { Line = tok.Line, Column = tok.Column, SourceText = tok.Value },
         TokenType.Float   => new HumlScalar(ScalarKind.Float,   ParseFloat(tok.Value!, tok.Line, tok.Column))
-                                { Line = tok.Line, Column = tok.Column },
+                                { Line = tok.Line, Column = tok.Column, SourceText = tok.Value },
         TokenType.Bool    => new HumlScalar(ScalarKind.Bool,    string.Equals(tok.Value, "true",
                                  StringComparison.Ordinal))
                                 { Line = tok.Line, Column = tok.Column },

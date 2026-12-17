@@ -73,8 +73,12 @@ public class LexerAllocationTests
 
         // A full string copy of the input would be source.Length * sizeof(char) = 72 bytes.
         // Allow budget for the POCO + AST nodes (typically ~200-600 bytes warm) but not a
-        // full input-buffer string. Threshold: inputLength * 2 bytes + 1024.
-        long threshold = span.Length * sizeof(char) * 2 + 1024;
+        // full input-buffer string. Threshold: inputLength * 2 bytes + 1072.
+        // The fixed part was 1024 until 0.2.0, when every AST node gained an 8-byte reference
+        // (HumlNode.SourceText, so errors can quote numbers as written): +48 bytes for the six
+        // nodes here. Measured: 1200 bytes on net8.0/net9.0/net10.0; a copy of the input would
+        // add ~90 more and still fail this check.
+        long threshold = span.Length * sizeof(char) * 2 + 1072;
         allocated.Should().BeLessThan(threshold,
             because: "the span path must not allocate a string copy of the input buffer");
     }

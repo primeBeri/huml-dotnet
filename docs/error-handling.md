@@ -34,7 +34,8 @@ Thrown when the HUML input is syntactically invalid.
 
 - `int Line` — 1-based line number where the error occurred
 - `int Column` — 0-based column position
-- `Message` format: `[{line}:{column}] {description}`
+- `Message` format: `[line {line}, col {column}] {description}`, the same location format as
+  `HumlDeserializeException`
 
 ### HumlDeserializeException
 
@@ -46,7 +47,8 @@ Thrown when valid HUML cannot be mapped to the target .NET type.
 - `Message` format when key and line are available: `[line {line}, col {column}] Key '{key}': {description}`
 - `InnerException` — for a value that failed to convert, the original .NET exception
   (`FormatException`, `OverflowException`, `InvalidCastException`, or `ArgumentException` for
-  `Version`); `null` otherwise
+  `Version`); for an exception thrown by a custom converter's `Read`, that exception (see
+  [Custom Converters](custom-converters.md#errors-thrown-from-read)); `null` otherwise
 
 #### Conversion errors name the value
 
@@ -60,6 +62,8 @@ appeared in the document and the target type (the underlying type for `T?` prope
 ```
 
 - Strings are double-quoted; numbers, booleans, `null`, `nan` and `inf` appear as bare values.
+- Numbers appear exactly as written in the document (`2025.0`, `1e3`, `0x1FF`, `1_000`), so
+  the detail an error is about, such as a decimal point, is never hidden.
 - Strings longer than 80 characters are cut, with `…` after the closing quote.
 - Newlines, tabs, control characters and invisible Unicode format characters (such as
   bidirectional overrides) are escaped (`\n`, `‮`), so the message is always one line.

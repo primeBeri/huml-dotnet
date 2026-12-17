@@ -33,6 +33,23 @@ public sealed class DateTimeOffsetConverter : HumlConverter<DateTimeOffset>
 
 Converter instances are cached and shared across threads — converters must be stateless.
 
+### Errors thrown from Read
+
+You don't need to work out where the value came from. If `Read` throws, Huml.Net reports a
+`HumlDeserializeException` with the key, line and column of the value. Your exception is kept as
+`InnerException`. With the converter above, `OccurredAt: 5` on line 4 gives:
+
+```text
+[line 4, col 12] Key 'OccurredAt': Converter 'DateTimeOffsetConverter' threw InvalidOperationException: Expected a string scalar for DateTimeOffset, got HumlScalar.
+```
+
+- A list element or dictionary value has no key of its own. For those, the message has no
+  prefix, but `Line` and `Column` are still set.
+- If you throw a `HumlDeserializeException` yourself without a position, Huml.Net adds the key
+  and position and keeps your message. If yours already has a position, for example from a
+  nested `HumlSerializer.Deserialize` call, it passes through unchanged.
+- `OperationCanceledException` and `OutOfMemoryException` are never wrapped.
+
 ## Registering a Converter
 
 ### Option 1: Per-property via attribute

@@ -21,16 +21,32 @@ internal static class ErrorValueFormatter
     /// <summary>Maximum number of source characters of a string value shown in a message.</summary>
     internal const int MaxStringLength = 80;
 
+    private static readonly char[] FloatMarkers = ['.', 'E', 'e'];
+
     /// <summary>Renders <paramref name="scalar"/> as it should appear in an error message.</summary>
     internal static string Format(HumlScalar scalar) => scalar.Kind switch
     {
         ScalarKind.String => FormatString(scalar.Value as string ?? string.Empty),
         ScalarKind.Null => "null",
         ScalarKind.Bool => scalar.Value is true ? "true" : "false",
-        ScalarKind.Float when scalar.Value is double d => d.ToString("R", CultureInfo.InvariantCulture),
+        // A number parsed from a document is shown exactly as written (2025.0, 1e3, 0x1FF,
+        // 1_000): the parsed value would hide the very detail an error is about, such as the
+        // decimal point in "2025.0" when an integer is required.
+        ScalarKind.Integer or ScalarKind.Float when scalar.SourceText is { Length: > 0 } text => text,
+        ScalarKind.Float when scalar.Value is double d => FormatFloat(d),
         // Integer (long, or ulong above long.MaxValue); NaN/Inf hold their raw token ("nan", "-inf").
         _ => Convert.ToString(scalar.Value, CultureInfo.InvariantCulture) ?? string.Empty,
     };
+
+    /// <summary>
+    /// Renders a float with no recorded source text (a hand-built <see cref="HumlScalar"/>) so it
+    /// still reads as a float: a whole value gets <c>.0</c> (<c>2025.0</c>, not <c>2025</c>).
+    /// </summary>
+    private static string FormatFloat(double d)
+    {
+        var text = d.ToString("R", CultureInfo.InvariantCulture);
+        return double.IsFinite(d) && text.IndexOfAny(FloatMarkers) < 0 ? text + ".0" : text;
+    }
 
     /// <summary>Quotes, escapes and, past <see cref="MaxStringLength"/> characters, truncates a string value.</summary>
     internal static string FormatString(string value)

@@ -10,7 +10,30 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 
 ## [Unreleased]
 
-(no changes yet)
+### Changed
+
+- **An exception thrown by a custom converter's `Read` is now reported as a
+  `HumlDeserializeException`**, with the key, line and column of the value and the original
+  exception as `InnerException`. For example: `[line 2, col 7] Key 'Label': Converter
+  'LabelConverter' threw InvalidOperationException: bad label`. Previously the converter's
+  exception reached the caller unchanged, with no position, which made it hard to find the
+  failing value. Code that catches a converter's own exception type should catch
+  `HumlDeserializeException` and inspect `InnerException`.
+  - A `HumlDeserializeException` the converter throws without a position gets the key and
+    position added; one that already has a position passes through unchanged.
+  - `OperationCanceledException` and `OutOfMemoryException` are never wrapped.
+  - This applies to property-level, type-level and `HumlOptions.Converters` converters, including
+    through the automatic `Nullable<T>` unwrap. (RadKit rc.3 feedback)
+- **`HumlParseException` messages use the same location format as `HumlDeserializeException`:**
+  `[line 2, col 8] …` instead of `[2:8] …`. Code that parses the message text should use the
+  `Line` and `Column` properties instead.
+- **Error messages show numbers exactly as written in the document.** `port: 8080.0` into an
+  `int` now reports `Cannot convert 8080.0 to 'Int32'` instead of `Cannot convert 8080`, which hid
+  the decimal point the error was about. `1e3`, `0x1FF` and `1_000` are also quoted as written.
+  Parsed values and AST equality are unchanged.
+- The trimming and NativeAOT warnings (`IL2026`/`IL3050`) no longer point to "a future
+  HumlTypeInfo overload". They now say a trim-safe overload is not supported yet, and name the
+  source generator (`HumlOptions.TypeInfoResolver`).
 
 ## [0.2.0-rc.3] - 2026-12-17
 

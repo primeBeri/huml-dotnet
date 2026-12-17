@@ -114,8 +114,17 @@ internal static class ConverterCache
     /// written for the non-nullable <c>U</c> and are not expected to handle null themselves);
     /// any other value delegates straight through.
     /// </summary>
+    /// <summary>
+    /// Returns the converter whose name should appear in an error message: the user's converter,
+    /// not the internal <see cref="NullableConverterAdapter"/> that may wrap it.
+    /// </summary>
+    internal static HumlConverter UnwrapForDisplay(HumlConverter converter) =>
+        converter is NullableConverterAdapter adapter ? adapter.Inner : converter;
+
     private sealed class NullableConverterAdapter(HumlConverter inner, Type underlyingType) : HumlConverter
     {
+        internal HumlConverter Inner => inner;
+
         public override bool CanConvert(Type typeToConvert) =>
             Nullable.GetUnderlyingType(typeToConvert) == underlyingType;
 

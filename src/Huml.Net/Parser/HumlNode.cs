@@ -18,6 +18,18 @@ public abstract record HumlNode
     public int Column { get; init; }
 
     /// <summary>
+    /// The literal exactly as written in the source document (e.g. <c>2025.0</c>, <c>1e3</c>,
+    /// <c>0x1FF</c>), or <see langword="null"/> when not recorded. Set by the parser on numeric
+    /// scalars so error messages can quote what the user wrote rather than the parsed value.
+    /// </summary>
+    /// <remarks>
+    /// Declared here, not on <see cref="HumlScalar"/>, so that the equality override below
+    /// excludes it: <c>1.0</c> and <c>1.00</c> remain equal nodes. Internal, so not part of the
+    /// public API or of the synthesised <c>ToString</c>.
+    /// </remarks>
+    internal string? SourceText { get; init; }
+
+    /// <summary>
     /// Overrides base-record equality to exclude <see cref="Line"/> and <see cref="Column"/>
     /// from the equality check. Derived record types synthesise their own
     /// <c>Equals(DerivedType?)</c> that calls this method for the base portion; by returning
