@@ -16,6 +16,25 @@ serialise as bare numbers. `HumlNumberHandling` opts into the quoted-string beha
 
 `NaN`, `+inf`, and `-inf` are **never** quoted, regardless of mode.
 
+## Integer targets need integer literals
+
+An integer property (`int`, `long`, `short`, `byte`, `sbyte`, `uint`, `ulong`, `ushort`, or
+their nullable forms) accepts only an integer literal: decimal, hex, octal or binary, such as
+`42` or `0xFF`. A float literal, meaning anything with a decimal point or an exponent, throws
+`HumlDeserializeException`. **This includes whole-valued floats** such as `1.0`, `1e3` and
+`-0.0`, matching `System.Text.Json`:
+
+```text
+port: 8080.0   →  Key 'port': Cannot convert 8080 to 'Int32'. Integer types need an integer literal, without a decimal point or exponent.
+```
+
+Values are never rounded or truncated, so a document can't silently load a different number
+from the one it contains. The same rule applies to properties, constructor parameters,
+collection elements and dictionary values, on both the reflection and source-generated paths.
+Quoted values behave the same way under `AllowReadingFromString`: `"42"` reads into an `int`,
+but `"1.5"` and `"1.0"` do not. `float`, `double` and `decimal` targets accept both integer and
+float literals.
+
 ## Global default
 
 Set `HumlOptions.NumberHandling` to apply a mode to every numeric property:
