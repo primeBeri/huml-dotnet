@@ -4,7 +4,7 @@ title: Run the beta feedback window and ship 0.2.0 stable
 status: In Progress
 assignee: []
 created_date: '2026-06-12T23:28:00Z'
-updated_date: '2026-12-17T11:08:27Z'
+updated_date: '2026-12-17T11:31:28Z'
 labels:
   - release
 milestone: m-0
@@ -167,6 +167,21 @@ created: 2026-12-17T11:08:27Z
 ---
 
 **Decision 2026-12-17 (Richard): cut 0.2.0-rc.3 first**, so RadKit can check the two changes since rc.2 before stable. Stable 0.2.0 follows the RadKit check. #67 (TASK-041, float literals rejected for integer types, breaking) was squash-merged with Richard's approval as 721f7c1, so rc.3 = rc.2 + #65 + #67. Release prep is on branch `release/0.2.0-rc.3`: CHANGELOG [Unreleased] -> [0.2.0-rc.3], README banner on rc.3, the #65 ctor moved Unshipped -> Shipped (it ships in rc.3), and release notes with a RadKit checklist in docs/plans/2026-12-17-0.2.0-rc.3-release-notes.md. PR #66 (stable prep) is closed as superseded; its branch `release/0.2.0` is kept for reuse (README stable banner, source-generator wording, stable notes). Verified: Release rebuild has zero warnings; 1526/1526 on net8/9/10; packs at 0.2.0-rc.3.
+
+---
+
+created: 2026-12-17T11:31:28Z
+
+---
+
+**0.2.0-rc.3 RELEASED** (2026-12-17, requested by Richard for a RadKit check).
+
+- PR #67 (TASK-041) squash-merged as 721f7c1 with Richard's approval; release prep PR #68 squash-merged as 127ae80 with CI green.
+- Lightweight tag `v0.2.0-rc.3` on 127ae80, matching rc.1 and rc.2. publish.yml run 50039240722 succeeded: both `Huml.Net.0.2.0-rc.3` and `Huml.Net.SourceGeneration.0.2.0-rc.3` were pushed (HTTP Created).
+- GitHub pre-release: https://github.com/primeBeri/huml-dotnet/releases/tag/v0.2.0-rc.3. The body is the release-notes doc with absolute links, minus the status and mechanics sections.
+- NuGet indexing confirmed about 18.5 minutes after the push; both packages are in the flat-container index.
+
+Remaining before stable 0.2.0: Richard's RadKit check on rc.3 (the checklist is in the rc.3 notes). Then a stable prep PR reusing branch `release/0.2.0` (README stable banner, source-generator wording, stable notes; refresh the notes to cover rc.3), tag `v0.2.0`, a non-prerelease GitHub Release, the NuGet indexing check, an examples-repo bump (still on rc.1) with green CI (AC #4), and a 'released' comment on #63.
 
 ---
 <!-- COMMENTS:END -->
