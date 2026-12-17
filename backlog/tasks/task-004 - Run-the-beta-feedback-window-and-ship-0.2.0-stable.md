@@ -1,10 +1,10 @@
 ---
 id: TASK-004
 title: Run the beta feedback window and ship 0.2.0 stable
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-06-12T23:28:00Z'
-updated_date: '2026-12-17T12:51:37Z'
+updated_date: '2026-12-17T13:33:35Z'
 labels:
   - release
 milestone: m-0
@@ -29,19 +29,19 @@ ordinal: 4000
 <!-- AC:BEGIN -->
 - [x] #1 A feedback-window end date is agreed with Richard and recorded on this task
 - [x] #2 All bugs reported during the window are fixed or explicitly deferred with rationale
-- [ ] #3 CHANGELOG rolled, v0.2.0 tagged, both packages live on NuGet.org, GitHub Release created (non-prerelease)
-- [ ] #4 Examples repo CI green against the published 0.2.0
-- [ ] #5 README and docs site no longer describe the package as beta
+- [x] #3 CHANGELOG rolled, v0.2.0 tagged, both packages live on NuGet.org, GitHub Release created (non-prerelease)
+- [x] #4 Examples repo CI green against the published 0.2.0
+- [x] #5 README and docs site no longer describe the package as beta
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 dotnet build succeeds with zero warnings (TreatWarningsAsErrors is on; full rebuild to surface cached analyzer results)
-- [ ] #2 dotnet test green on net8.0 / net9.0 / net10.0
-- [ ] #3 CHANGELOG.md [Unreleased] section updated for every user-visible change
-- [ ] #4 Any public API change is additive and justified in writing per docs/internals/api-freeze.md
-- [ ] #5 New/changed public members have XML docs; tests use AwesomeAssertions (never FluentAssertions)
-- [ ] #6 New error-or-no-error parse behaviours assessed against .claude/rules/fixture-gaps.md and staged in fixtures/extensions/ when language-agnostic
+- [x] #1 dotnet build succeeds with zero warnings (TreatWarningsAsErrors is on; full rebuild to surface cached analyzer results)
+- [x] #2 dotnet test green on net8.0 / net9.0 / net10.0
+- [x] #3 CHANGELOG.md [Unreleased] section updated for every user-visible change
+- [x] #4 Any public API change is additive and justified in writing per docs/internals/api-freeze.md
+- [x] #5 New/changed public members have XML docs; tests use AwesomeAssertions (never FluentAssertions)
+- [x] #6 New error-or-no-error parse behaviours assessed against .claude/rules/fixture-gaps.md and staged in fixtures/extensions/ when language-agnostic
 <!-- DOD:END -->
 
 ## Comments
@@ -192,4 +192,28 @@ created: 2026-12-17T12:51:37Z
 **RadKit rc.3 result and stable decision (2026-12-17).** RadKit checked rc.3: no code changes were needed apart from the intended behaviour, and RadKit deleted its GuidConverter. It reported four issues: numbers shown as parsed rather than as written, converter exceptions not wrapped, inconsistent location formats, and AOT warnings pointing at a future API. Richard decided to fix all four and **go straight to stable with no rc.4**. They are fixed in PR #70 (TASK-043, merged as 4d95ff0, CI green). PR #69 (rc.3 bookkeeping) was merged as b14d921. Stable prep is on branch `release/0.2.0-stable`: the CHANGELOG [Unreleased] rolled to [0.2.0] - 2026-12-17; the README stable banner; 'Beta limitation' changed to 'Limitation' in source-generator.md; release notes in docs/plans/2026-12-17-0.2.0-release-notes.md, covering upgrades from rc.3 and from rc.2. PublicAPI Unshipped is already empty, because the only 0.2.0 addition shipped in rc.3.
 
 ---
+
+created: 2026-12-17T13:33:35Z
+
+---
+
+**0.2.0 STABLE RELEASED** (2026-12-17, Richard's decision: straight to stable after the rc.3 RadKit check).
+
+- PR #70 (TASK-043, the RadKit rc.3 fixes) squash-merged as 4d95ff0; release prep PR #71 squash-merged as c50f322, both with CI green.
+- Lightweight tag `v0.2.0` on c50f322. publish.yml run 50057593066 succeeded: both `Huml.Net.0.2.0` and `Huml.Net.SourceGeneration.0.2.0` were pushed (HTTP Created).
+- GitHub Release (latest, not pre-release, not draft): https://github.com/primeBeri/huml-dotnet/releases/tag/v0.2.0
+- NuGet indexing confirmed about 40 minutes after the push, slower than rc.2/rc.3 (validation; no NuGet incident was open).
+- Examples repo: all 13 examples pass locally against the published 0.2.0; huml-dotnet-examples#5 bumps the default to 0.2.0, CI `run-examples` is green, and it is squash-merged as 56533e6. The commit used the no-reply address via `git -c user.email`; that repo's config is unchanged.
+- #63: a 'released in 0.2.0' comment was posted.
+- README now says Stable; the 'Beta limitation' wording is removed from source-generator.md.
+
+AC #3–#5 are met. DoD: for the release-prep PR, the zero-warning Release rebuild and 1561/1561 tests on net8/9/10 passed; the CHANGELOG was rolled; there is no public API change (Unshipped is empty); no parse-behaviour changes.
+
+---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Huml.Net **0.2.0**, the first stable release, shipped on 2026-12-17 after a beta.1 → beta.2 → rc.1 → rc.2 → rc.3 soak, mostly driven by RadKit feedback (#53–#58, #63, and the rc.3 check). The final candidate (rc.3) was followed by four message and behaviour fixes (TASK-043, PR #70), and Richard chose not to cut an rc.4. Both packages are on NuGet.org, the GitHub Release is live (latest), and the examples repo targets 0.2.0 with CI green. Deferred to 0.2.1: #59 converter read context (TASK-039) and the .NET 11 target (TASK-042).
+<!-- SECTION:FINAL_SUMMARY:END -->
