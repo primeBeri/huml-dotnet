@@ -900,6 +900,16 @@ internal static class HumlDeserializer
                 }
 
                 case ScalarKind.Float:
+                    // A float literal never converts to an integer type, even a whole-valued one
+                    // (1.0, 1e3, -0.0): Convert.ChangeType would round half-to-even (1.5 -> 2,
+                    // -0.5 -> byte 0) and silently change the value. Matches System.Text.Json,
+                    // and the quoted path, where "1.0" into int already fails (TASK-041).
+                    if (IsIntegralType(underlying))
+                        throw new HumlDeserializeException(
+                            $"Cannot convert {ErrorValueFormatter.Format(scalar)} to '{underlying.Name}'. " +
+                            "Integer types need an integer literal, without a decimal point or exponent.",
+                            key, line, column);
+
                     // Parser produces double; convert to target numeric type
                     return Convert.ChangeType(scalar.Value, underlying, CultureInfo.InvariantCulture);
 
@@ -1099,10 +1109,16 @@ internal static class HumlDeserializer
     /// <see cref="HumlNumberHandling.AllowReadingFromString"/> is set.
     /// </summary>
     private static bool IsNumericType(Type t) =>
+        IsIntegralType(t) || t == typeof(float) || t == typeof(double) || t == typeof(decimal);
+
+    /// <summary>
+    /// Returns <c>true</c> if <paramref name="t"/> is one of the built-in integer types, which
+    /// accept only integer literals (never a float literal, even a whole-valued one).
+    /// </summary>
+    private static bool IsIntegralType(Type t) =>
         t == typeof(int)     || t == typeof(long)    || t == typeof(short)   ||
         t == typeof(byte)    || t == typeof(sbyte)   || t == typeof(uint)    ||
-        t == typeof(ulong)   || t == typeof(ushort)  || t == typeof(float)   ||
-        t == typeof(double)  || t == typeof(decimal);
+        t == typeof(ulong)   || t == typeof(ushort);
 
     /// <summary>
     /// Returns <c>true</c> if <paramref name="type"/> is <c>Dictionary&lt;string, T&gt;</c>
