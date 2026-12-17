@@ -1,10 +1,10 @@
 ---
 id: TASK-004
 title: Run the beta feedback window and ship 0.2.0 stable
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-06-12T23:28:00Z'
-updated_date: '2026-12-10T11:58:16Z'
+updated_date: '2026-12-17T11:08:27Z'
 labels:
   - release
 milestone: m-0
@@ -27,8 +27,8 @@ ordinal: 4000
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A feedback-window end date is agreed with Richard and recorded on this task
-- [ ] #2 All bugs reported during the window are fixed or explicitly deferred with rationale
+- [x] #1 A feedback-window end date is agreed with Richard and recorded on this task
+- [x] #2 All bugs reported during the window are fixed or explicitly deferred with rationale
 - [ ] #3 CHANGELOG rolled, v0.2.0 tagged, both packages live on NuGet.org, GitHub Release created (non-prerelease)
 - [ ] #4 Examples repo CI green against the published 0.2.0
 - [ ] #5 README and docs site no longer describe the package as beta
@@ -141,6 +141,32 @@ created: 2026-12-10T11:58:16Z
 ---
 
 NuGet indexing verified (about 7.5 minutes after the push): both `Huml.Net 0.2.0-rc.2` and `Huml.Net.SourceGeneration 0.2.0-rc.2` are listed in the public flat-container index. Issues #53–#58 were auto-closed by #60 and each now has a 'released in rc.2' comment with its upgrade notes; #59 stays open (TASK-039, 0.2.1). The rc.2 release mechanics are complete. Remaining before stable 0.2.0: point the examples repo and RadKit at rc.2, agree the soak end date (AC #1), then the non-prerelease v0.2.0.
+
+---
+
+created: 2026-12-17T09:53:47Z
+
+---
+
+**Decision 2026-12-17 (Richard): the rc.2 soak ends today; release 0.2.0 stable.** AC #1 is met by this decision. AC #2: the only report during the rc.2 window was #63, which was fixed in PR #65 (TASK-040, merged by Richard 2026-12-10). #59 is explicitly deferred to 0.2.1 (TASK-039, needs new public API). TASK-041 (float -> integral silent rounding) was found in review, not reported, and is deferred: fixing it rejects documents that load today, so its release target is undecided.
+
+**Scope decision (Richard): include #65 in 0.2.0**, even though it was planned for 0.2.1 and was not in an RC. Reasons: message text plus one additive constructor, 21 new tests, CI green, and requested by RadKit. TASK-040 is retargeted to 0.2.0. Release prep is on branch `release/0.2.0`. It contains the CHANGELOG roll, the README stable banner, removal of the 'Beta limitation' wording in source-generator.md, the new ctor moved Unshipped -> Shipped in both PublicAPI baselines, and release notes in docs/plans/2026-12-17-0.2.0-release-notes.md. Verified locally: Release full rebuild has zero warnings; 1497/1497 tests on net8/9/10; `dotnet pack` at 0.2.0 produces both nupkgs.
+
+---
+
+created: 2026-12-17T10:27:53Z
+
+---
+
+**Paused 2026-12-17 at Richard's request, before any irreversible step.** State: PR #66 (release/0.2.0, commit e833209) is open with CI pending. Nothing is merged, tagged or published. All 13 examples passed locally against a 0.0.0-source pack of the release branch, and the throwaway packages were removed. To resume: check that #66 CI is green, merge, tag `v0.2.0` on the merge commit and push it (this publishes to NuGet). Then create a non-prerelease GitHub Release from docs/plans/2026-12-17-0.2.0-release-notes.md, verify NuGet indexing, bump the examples repo from rc.1 to 0.2.0 and check its CI, comment on #63, and close this task. Note: this repo's .git/config now sets user.email to the GitHub no-reply address, because GH007 blocked pushes with the private email.
+
+---
+
+created: 2026-12-17T11:08:27Z
+
+---
+
+**Decision 2026-12-17 (Richard): cut 0.2.0-rc.3 first**, so RadKit can check the two changes since rc.2 before stable. Stable 0.2.0 follows the RadKit check. #67 (TASK-041, float literals rejected for integer types, breaking) was squash-merged with Richard's approval as 721f7c1, so rc.3 = rc.2 + #65 + #67. Release prep is on branch `release/0.2.0-rc.3`: CHANGELOG [Unreleased] -> [0.2.0-rc.3], README banner on rc.3, the #65 ctor moved Unshipped -> Shipped (it ships in rc.3), and release notes with a RadKit checklist in docs/plans/2026-12-17-0.2.0-rc.3-release-notes.md. PR #66 (stable prep) is closed as superseded; its branch `release/0.2.0` is kept for reuse (README stable banner, source-generator wording, stable notes). Verified: Release rebuild has zero warnings; 1526/1526 on net8/9/10; packs at 0.2.0-rc.3.
 
 ---
 <!-- COMMENTS:END -->
