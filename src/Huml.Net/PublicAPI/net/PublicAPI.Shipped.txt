@@ -17,6 +17,7 @@ Huml.Net.Exceptions.HumlDeserializeException.Column.get -> int?
 Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message) -> void
 Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message, string? key, int line) -> void
 Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message, string? key, int line, int column) -> void
+Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message, string? key, int line, int column, System.Exception! innerException) -> void
 Huml.Net.Exceptions.HumlDeserializeException.HumlDeserializeException(string! message, System.Exception! innerException) -> void
 Huml.Net.Exceptions.HumlDeserializeException.Key.get -> string?
 Huml.Net.Exceptions.HumlDeserializeException.Line.get -> int?

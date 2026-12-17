@@ -5,13 +5,13 @@ status: Done
 assignee:
   - Claude
 created_date: '2026-12-10T12:26:21Z'
-updated_date: '2026-12-10T21:10:14Z'
+updated_date: '2026-12-17T09:53:48Z'
 labels:
   - diagnostics
   - radkit
   - public-api
-  - 0.2.1
-milestone: m-1
+  - 0.2.0
+milestone: m-0
 dependencies: []
 references:
   - https://github.com/primeBeri/huml-dotnet/issues/63
@@ -116,6 +116,8 @@ Out of scope (flag to user, don't fix): Float -> integral targets go through Con
 AC #8 / DoD #4 left unchecked: the API is baselined in both Unshipped files and noted in the CHANGELOG, but api-freeze.md requires the written justification in the commit message, and nothing is committed yet. Tick both when the commit lands. Status stays In Progress pending Richard's review of the public API addition.
 
 2026-12-10: Richard approved the additive HumlDeserializeException(string, string?, int, int, Exception) constructor for 0.2.1. Freeze justification is in the commit message (docs/internals/api-freeze.md). Ships in the same PR as .github/workflows/issue-triage.yml (separate commit). Float -> integral silent rounding split out as TASK-041.
+
+2026-12-17: retargeted from 0.2.1 to 0.2.0. PR #65 was merged to main before stable was tagged, and Richard chose to ship it in 0.2.0 (see TASK-004).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

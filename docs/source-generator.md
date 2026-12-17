@@ -58,7 +58,7 @@ The generator emits a parameterless `CreateObject` only when `new T()` is valid.
 generated `CreateObject` is `null` and the deserialiser uses its constructor-binding path for
 them. `init`-only properties bind via the constructor rather than a generated setter.
 
-> **Beta limitation:** the *context class itself* must be a top-level, non-generic `partial`
+> **Limitation:** the *context class itself* must be a top-level, non-generic `partial`
 > class (it may live in any namespace). Nested or generic context classes are not yet supported.
 
 ## See also

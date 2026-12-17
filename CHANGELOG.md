@@ -10,6 +10,12 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 
 ## [Unreleased]
 
+(no changes yet)
+
+## [0.2.0] - 2026-12-17
+
+First stable release of the `0.2` line (HUML v0.2). It contains everything in the alpha, beta and release-candidate entries below. Within `0.2.x`, later releases add fixes and features without breaking changes ([docs/versioning.md](docs/versioning.md)). Changes since `0.2.0-rc.2`:
+
 ### Added
 
 - **`HumlDeserializeException(string message, string? key, int line, int column, Exception innerException)`.** Builds the same `[line, col] Key '…':` message as the four-argument constructor and also keeps the exception that caused the error. Additive public API (docs/internals/api-freeze.md). (TASK-040)
@@ -258,7 +264,8 @@ Initial alpha release.
 - **Public API:** `System.Text.Json`-style static `Huml` facade with `Serialize`, `Deserialize`, and `Parse` overloads.
 - **CI/NuGet:** GitHub Actions pipeline with SourceLink, MinVer, and OIDC Trusted Publishing.
 
-[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.2...HEAD
+[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.2...v0.2.0
 [0.2.0-rc.2]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.2...v0.2.0-rc.1
 [0.2.0-beta.2]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.1...v0.2.0-beta.2
