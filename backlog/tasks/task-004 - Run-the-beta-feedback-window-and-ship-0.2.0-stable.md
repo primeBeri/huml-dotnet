@@ -4,7 +4,7 @@ title: Run the beta feedback window and ship 0.2.0 stable
 status: In Progress
 assignee: []
 created_date: '2026-06-12T23:28:00Z'
-updated_date: '2026-12-17T11:31:28Z'
+updated_date: '2026-12-17T12:51:37Z'
 labels:
   - release
 milestone: m-0
@@ -182,6 +182,14 @@ created: 2026-12-17T11:31:28Z
 - NuGet indexing confirmed about 18.5 minutes after the push; both packages are in the flat-container index.
 
 Remaining before stable 0.2.0: Richard's RadKit check on rc.3 (the checklist is in the rc.3 notes). Then a stable prep PR reusing branch `release/0.2.0` (README stable banner, source-generator wording, stable notes; refresh the notes to cover rc.3), tag `v0.2.0`, a non-prerelease GitHub Release, the NuGet indexing check, an examples-repo bump (still on rc.1) with green CI (AC #4), and a 'released' comment on #63.
+
+---
+
+created: 2026-12-17T12:51:37Z
+
+---
+
+**RadKit rc.3 result and stable decision (2026-12-17).** RadKit checked rc.3: no code changes were needed apart from the intended behaviour, and RadKit deleted its GuidConverter. It reported four issues: numbers shown as parsed rather than as written, converter exceptions not wrapped, inconsistent location formats, and AOT warnings pointing at a future API. Richard decided to fix all four and **go straight to stable with no rc.4**. They are fixed in PR #70 (TASK-043, merged as 4d95ff0, CI green). PR #69 (rc.3 bookkeeping) was merged as b14d921. Stable prep is on branch `release/0.2.0-stable`: the CHANGELOG [Unreleased] rolled to [0.2.0] - 2026-12-17; the README stable banner; 'Beta limitation' changed to 'Limitation' in source-generator.md; release notes in docs/plans/2026-12-17-0.2.0-release-notes.md, covering upgrades from rc.3 and from rc.2. PublicAPI Unshipped is already empty, because the only 0.2.0 addition shipped in rc.3.
 
 ---
 <!-- COMMENTS:END -->

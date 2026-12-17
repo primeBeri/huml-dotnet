@@ -3,10 +3,10 @@ id: TASK-043
 title: >-
   Address RadKit rc.3 feedback before 0.2.0 stable (literal values, converter
   exceptions, location format, AOT warning text)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-17T12:42:11Z'
-updated_date: '2026-12-17T12:48:52Z'
+updated_date: '2026-12-17T12:51:34Z'
 labels:
   - 0.2.0
   - bug
@@ -107,3 +107,16 @@ Verification:
 - Examples repo: all 13 pass against a 0.0.0-source pack, which was then removed along with its cache entries.
 - No public API change (PublicApiAnalyzers green; SourceText is internal). No new parse error-or-not behaviour, so no fixture gap.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Fixed the four issues RadKit found in 0.2.0-rc.3. Merged as PR #70 (4d95ff0), with CI green.
+
+- Error messages quote numbers as written: `8080.0`, not `8080`. This uses an internal `HumlNode.SourceText`, which is excluded from equality.
+- An exception from a converter's `Read` becomes a positioned `HumlDeserializeException`, with the original as `InnerException`. Positioned `HumlDeserializeException`s, cancellation and out-of-memory pass through.
+- `HumlParseException` uses `[line N, col M]`.
+- The AOT warning text no longer promises a future API.
+
+There is no public API change. Tests: 1561/1561 on net8/9/10; 36 of the new assertions fail against rc.3; all 13 examples pass. It ships in 0.2.0 stable (Richard's decision: no rc.4).
+<!-- SECTION:FINAL_SUMMARY:END -->
