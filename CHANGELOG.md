@@ -10,6 +10,13 @@ See [docs/versioning.md](docs/versioning.md) for the full policy.
 
 ## [Unreleased]
 
+(no changes yet)
+
+## [0.2.0] - 2026-12-17
+
+**First stable release.** It is 0.2.0-rc.3 plus the four fixes below, from RadKit's check of rc.3.
+From here on, `0.2.x` releases add fixes and features without breaking changes.
+
 ### Changed
 
 - **An exception thrown by a custom converter's `Read` is now reported as a
@@ -288,7 +295,8 @@ Initial alpha release.
 - **Public API:** `System.Text.Json`-style static `Huml` facade with `Serialize`, `Deserialize`, and `Parse` overloads.
 - **CI/NuGet:** GitHub Actions pipeline with SourceLink, MinVer, and OIDC Trusted Publishing.
 
-[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.3...HEAD
+[Unreleased]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.3...v0.2.0
 [0.2.0-rc.3]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.2...v0.2.0-rc.3
 [0.2.0-rc.2]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/primeBeri/huml-dotnet/compare/v0.2.0-beta.2...v0.2.0-rc.1
